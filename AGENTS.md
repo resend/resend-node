@@ -31,3 +31,25 @@ pnpm test
 ## Pull request title
 
 Titles follow `<type>(<scope>): <message>`, where type is `feat`, `fix`, `chore`, or `refactor`, the scope is optional, and the message starts lowercase. For example: `fix(emails): handle empty reply_to`. CI checks this.
+
+## Releasing
+
+The `Release` workflow publishes to npm when a `v*` tag is pushed. Never run `npm publish` or `pnpm publish` locally. Pushing a tag publishes, so ask the person before you push one.
+
+A production release is tagged on `main`, not on `canary`:
+
+1. Open a pull request against `canary` that bumps `version` in `package.json`, titled `chore: bump version to <version>`, and merge it.
+2. Promote `canary` to `main`.
+   ```sh
+   git checkout canary && git pull
+   git checkout main && git pull
+   git rebase canary
+   git push
+   ```
+3. Tag `main` and push the tag. The tag must be `v` + the version in `package.json`.
+   ```sh
+   git tag v<version>
+   git push origin v<version>
+   ```
+
+A canary version (`<version>-canary.N`) follows step 1, then is tagged on `canary` without promoting to `main`.
