@@ -34,7 +34,7 @@ export class ContactTopics {
 
     const identifier = payload.email ? payload.email : payload.id;
     return this.resend.patch<UpdateContactTopicsResponseSuccess>(
-      `/contacts/${identifier}/topics`,
+      `/contacts/${encodeURIComponent(identifier ?? '')}/topics`,
       payload.topics,
       requestOptions,
     );
@@ -57,7 +57,10 @@ export class ContactTopics {
     }
 
     const identifier = options.email ? options.email : options.id;
-    const url = buildPaginationUrl(`/contacts/${identifier}/topics`, options);
+    const url = buildPaginationUrl(
+      `/contacts/${encodeURIComponent(identifier ?? '')}/topics`,
+      options,
+    );
 
     return this.resend.get<ListContactTopicsResponseSuccess>(
       url,

@@ -855,7 +855,7 @@ describe('Contacts', () => {
         `);
 
         expect(fetchMock).toHaveBeenCalledWith(
-          'https://api.resend.com/contacts/team@resend.com',
+          'https://api.resend.com/contacts/team%40resend.com',
           expect.objectContaining({
             method: 'GET',
             headers: expect.any(Headers),
@@ -1043,6 +1043,55 @@ describe('Contacts', () => {
           },
         }
       `);
+    });
+  });
+
+  describe('contact identifier in the path', () => {
+    const email = 'a#b@example.com';
+    const segmentId = 'b6d24b8e-af0b-4c3c-be0c-359bbd97381a';
+    const encodedPath = 'https://api.resend.com/contacts/a%23b%40example.com';
+
+    it.each<[string, (resend: Resend) => Promise<unknown>, string]>([
+      ['contacts.get by string', (r) => r.contacts.get(email), encodedPath],
+      ['contacts.get', (r) => r.contacts.get({ email }), encodedPath],
+      ['contacts.update', (r) => r.contacts.update({ email }), encodedPath],
+      [
+        'contacts.remove by string',
+        (r) => r.contacts.remove(email),
+        encodedPath,
+      ],
+      ['contacts.remove', (r) => r.contacts.remove({ email }), encodedPath],
+      [
+        'contacts.topics.list',
+        (r) => r.contacts.topics.list({ email }),
+        `${encodedPath}/topics`,
+      ],
+      [
+        'contacts.topics.update',
+        (r) => r.contacts.topics.update({ email, topics: [] }),
+        `${encodedPath}/topics`,
+      ],
+      [
+        'contacts.segments.list',
+        (r) => r.contacts.segments.list({ email }),
+        `${encodedPath}/segments`,
+      ],
+      [
+        'contacts.segments.add',
+        (r) => r.contacts.segments.add({ email, segmentId }),
+        `${encodedPath}/segments/${segmentId}`,
+      ],
+      [
+        'contacts.segments.remove',
+        (r) => r.contacts.segments.remove({ email, segmentId }),
+        `${encodedPath}/segments/${segmentId}`,
+      ],
+    ])('%s encodes the email', async (_name, call, expectedUrl) => {
+      mockSuccessResponse({}, {});
+
+      await call(new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop'));
+
+      expect(fetchMock).toHaveBeenCalledWith(expectedUrl, expect.anything());
     });
   });
 });
