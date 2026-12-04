@@ -37,7 +37,10 @@ export class ContactSegments {
     }
 
     const identifier = options.email ? options.email : options.contactId;
-    const url = buildPaginationUrl(`/contacts/${identifier}/segments`, options);
+    const url = buildPaginationUrl(
+      `/contacts/${encodeURIComponent(identifier ?? '')}/segments`,
+      options,
+    );
 
     const data = await this.resend.get<ListContactSegmentsResponseSuccess>(
       url,
@@ -64,7 +67,7 @@ export class ContactSegments {
 
     const identifier = options.email ? options.email : options.contactId;
     return this.resend.post<AddContactSegmentResponseSuccess>(
-      `/contacts/${identifier}/segments/${options.segmentId}`,
+      `/contacts/${encodeURIComponent(identifier ?? '')}/segments/${options.segmentId}`,
       undefined,
       requestOptions,
     );
@@ -88,7 +91,7 @@ export class ContactSegments {
 
     const identifier = options.email ? options.email : options.contactId;
     return this.resend.delete<RemoveContactSegmentResponseSuccess>(
-      `/contacts/${identifier}/segments/${options.segmentId}`,
+      `/contacts/${encodeURIComponent(identifier ?? '')}/segments/${options.segmentId}`,
       undefined,
       requestOptions,
     );

@@ -136,7 +136,7 @@ export class Contacts {
   ): Promise<GetContactResponse> {
     if (typeof options === 'string') {
       return this.resend.get<GetContactResponseSuccess>(
-        `/contacts/${options}`,
+        `/contacts/${encodeURIComponent(options)}`,
         requestOptions,
       );
     }
@@ -155,13 +155,13 @@ export class Contacts {
 
     if (!options.audienceId) {
       return this.resend.get<GetContactResponseSuccess>(
-        `/contacts/${options?.email ? options?.email : options?.id}`,
+        `/contacts/${encodeURIComponent(options.email || options.id || '')}`,
         requestOptions,
       );
     }
 
     return this.resend.get<GetContactResponseSuccess>(
-      `/audiences/${options.audienceId}/contacts/${options?.email ? options?.email : options?.id}`,
+      `/audiences/${options.audienceId}/contacts/${encodeURIComponent(options.email || options.id || '')}`,
       requestOptions,
     );
   }
@@ -184,7 +184,7 @@ export class Contacts {
 
     if (!options.audienceId) {
       const data = await this.resend.patch<UpdateContactResponseSuccess>(
-        `/contacts/${options?.email ? options?.email : options?.id}`,
+        `/contacts/${encodeURIComponent(options.email || options.id || '')}`,
         {
           unsubscribed: options.unsubscribed,
           first_name: options.firstName,
@@ -197,7 +197,7 @@ export class Contacts {
     }
 
     const data = await this.resend.patch<UpdateContactResponseSuccess>(
-      `/audiences/${options.audienceId}/contacts/${options?.email ? options?.email : options?.id}`,
+      `/audiences/${options.audienceId}/contacts/${encodeURIComponent(options.email || options.id || '')}`,
       {
         unsubscribed: options.unsubscribed,
         first_name: options.firstName,
@@ -215,7 +215,7 @@ export class Contacts {
   ): Promise<RemoveContactsResponse> {
     if (typeof payload === 'string') {
       return this.resend.delete<RemoveContactsResponseSuccess>(
-        `/contacts/${payload}`,
+        `/contacts/${encodeURIComponent(payload)}`,
         undefined,
         requestOptions,
       );
@@ -235,16 +235,14 @@ export class Contacts {
 
     if (!payload.audienceId) {
       return this.resend.delete<RemoveContactsResponseSuccess>(
-        `/contacts/${payload?.email ? payload?.email : payload?.id}`,
+        `/contacts/${encodeURIComponent(payload.email || payload.id || '')}`,
         undefined,
         requestOptions,
       );
     }
 
     return this.resend.delete<RemoveContactsResponseSuccess>(
-      `/audiences/${payload.audienceId}/contacts/${
-        payload?.email ? payload?.email : payload?.id
-      }`,
+      `/audiences/${payload.audienceId}/contacts/${encodeURIComponent(payload.email || payload.id || '')}`,
       undefined,
       requestOptions,
     );
