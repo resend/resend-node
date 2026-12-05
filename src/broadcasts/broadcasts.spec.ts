@@ -1091,7 +1091,10 @@ describe('Broadcasts', () => {
       const resend = new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop');
 
       await expect(
-        resend.broadcasts.update(id, { name: 'New Name' }),
+        resend.broadcasts.update(id, {
+          name: 'New Name',
+          replyTo: 'support@resend.com',
+        }),
       ).resolves.toMatchInlineSnapshot(`
         {
           "data": {
@@ -1103,6 +1106,17 @@ describe('Broadcasts', () => {
           },
         }
       `);
+      expect(fetchMock).toHaveBeenCalledWith(
+        `https://api.resend.com/broadcasts/${id}`,
+        expect.objectContaining({
+          method: 'PATCH',
+          body: JSON.stringify({
+            name: 'New Name',
+            reply_to: 'support@resend.com',
+          }),
+        }),
+      );
     });
   });
 });
+
