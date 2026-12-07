@@ -117,6 +117,8 @@ export function parseStepConfig(
         type: step.type,
         config: renameFields(step.config, ADD_TO_SEGMENT_FIELDS),
       };
+    case 'policy':
+      return { key: step.key, type: step.type, config: step.config };
   }
 }
 
