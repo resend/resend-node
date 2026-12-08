@@ -33,7 +33,7 @@ export type Response<T> = (
 };
 
 export type ErrorResponseUsedBy = {
-  object: string;
+  object: 'automation';
   id: string;
   name: string;
   status: 'enabled' | 'draining';
