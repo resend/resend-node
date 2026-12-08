@@ -79,8 +79,7 @@ export interface AddToSegmentStepConfig {
 }
 
 export type PolicyStepConfig =
-  | { skip: 'never' }
-  | { skip: 'always' }
+  | { skip: 'never' | 'always' }
   | { skip: 'for'; duration: string };
 
 export type AutomationStep =
