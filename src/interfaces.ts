@@ -42,8 +42,9 @@ export type ErrorResponseUsedBy = {
 export type ErrorResponse = {
   message: string;
   statusCode: number | null;
-  name: RESEND_ERROR_CODE_KEY;
-  used_by?: ErrorResponseUsedBy[];
-};
+} & (
+  | { name: Exclude<RESEND_ERROR_CODE_KEY, 'resource_in_use'> }
+  | { name: 'resource_in_use'; used_by: ErrorResponseUsedBy[] }
+);
 
 export type Tag = { name: string; value: string };

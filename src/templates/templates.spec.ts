@@ -355,8 +355,10 @@ describe('Templates', () => {
       const { data, error } = await resend.templates.remove(id);
 
       expect(data).toBeNull();
-      expect(error?.name).toBe('resource_in_use');
-      expect(error?.used_by).toEqual([
+      if (error?.name !== 'resource_in_use') {
+        throw new Error('Expected a resource_in_use error');
+      }
+      expect(error.used_by).toEqual([
         {
           object: 'automation',
           id: 'c9b16d4f-ba6c-4e2e-b044-6bf4404e57fd',
