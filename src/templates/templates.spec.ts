@@ -329,6 +329,45 @@ describe('Templates', () => {
       `);
     });
 
+    it('returns the automations that still send the template', async () => {
+      const id = '5262504e-8ed7-4fac-bd16-0d4be94bc9f2';
+      const response: ErrorResponse = {
+        name: 'resource_in_use',
+        message:
+          "This template can't be deleted because published automations still send it. Enabled: c9b16d4f-ba6c-4e2e-b044-6bf4404e57fd. Remove the template from its send steps or stop it.",
+        statusCode: 409,
+        used_by: [
+          {
+            object: 'automation',
+            id: 'c9b16d4f-ba6c-4e2e-b044-6bf4404e57fd',
+            name: 'Welcome series',
+            status: 'enabled',
+          },
+        ],
+      };
+
+      mockErrorResponse(response, {
+        status: 409,
+      });
+
+      const resend = new Resend(TEST_API_KEY);
+
+      const { data, error } = await resend.templates.remove(id);
+
+      expect(data).toBeNull();
+      if (error?.name !== 'resource_in_use') {
+        throw new Error('Expected a resource_in_use error');
+      }
+      expect(error.used_by).toEqual([
+        {
+          object: 'automation',
+          id: 'c9b16d4f-ba6c-4e2e-b044-6bf4404e57fd',
+          name: 'Welcome series',
+          status: 'enabled',
+        },
+      ]);
+    });
+
     it('throws error when template not found', async () => {
       const id = '5262504e-8ed7-4fac-bd16-0d4be94bc9f2';
       const response: ErrorResponse = {

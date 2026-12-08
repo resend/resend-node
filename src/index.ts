@@ -17,7 +17,11 @@ export * from './emails/interfaces';
 export * from './emails/receiving/interfaces';
 export * from './events/interfaces';
 export * from './inboxes/interfaces';
-export type { ErrorResponse, Response } from './interfaces';
+export type {
+  ErrorResponse,
+  ErrorResponseUsedBy,
+  Response,
+} from './interfaces';
 export * from './logs/interfaces';
 export * from './oauth-grants/interfaces';
 export { Resend, type ResendOptions } from './resend';
