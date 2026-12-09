@@ -1,5 +1,6 @@
 import type { RequestOptions } from '../common/interfaces/request-options.interface';
 import { buildPaginationUrl } from '../common/utils/build-pagination-query';
+import { paginate, warnListWithoutLimit } from '../common/utils/paginate';
 import type { Resend } from '../resend';
 import type {
   CreateApiKeyOptions,
@@ -38,10 +39,22 @@ export class ApiKeys {
     return data;
   }
 
+  /**
+   * @deprecated Calling `list` without `limit` is deprecated. From March 9, 2027 the API requires `limit` and returns an error without it. Pass `limit` (1-100), or use `listAll` to fetch every item.
+   */
+  async list(
+    options?: undefined,
+    requestOptions?: RequestOptions,
+  ): Promise<ListApiKeysResponse>;
+  async list(
+    options?: ListApiKeysOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ListApiKeysResponse>;
   async list(
     options: ListApiKeysOptions = {},
     requestOptions: RequestOptions = {},
   ): Promise<ListApiKeysResponse> {
+    warnListWithoutLimit('api keys', 'resend.apiKeys.listAll()', options);
     const url = buildPaginationUrl('/api-keys', options);
 
     const data = await this.resend.get<ListApiKeysResponseSuccess>(
@@ -49,6 +62,20 @@ export class ApiKeys {
       requestOptions,
     );
     return data;
+  }
+
+  listAll(
+    options: Omit<ListApiKeysOptions, 'after' | 'before'> = {},
+    requestOptions: RequestOptions = {},
+  ): AsyncGenerator<
+    ListApiKeysResponseSuccess['data'][number],
+    void,
+    undefined
+  > {
+    return paginate(
+      (page) => this.list({ ...options, ...page }, requestOptions),
+      options.limit,
+    );
   }
 
   async update(

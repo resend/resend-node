@@ -173,6 +173,28 @@ await resend.templates
   .publish({ signal });
 ```
 
+## Pagination
+
+List methods return one page at a time. Pass `limit` (1-100) and an `after` or `before` cursor:
+
+```ts
+const { data } = await resend.domains.list({ limit: 50 });
+```
+
+From March 9, 2027 the API requires `limit` when listing API keys, broadcasts, domains, segments (audiences), and the contacts of a segment. Calling these `list` methods without `limit` is deprecated. To go through every item, use `listAll`, which requests page after page for you:
+
+```ts
+for await (const domain of resend.domains.listAll()) {
+  console.log(domain.name);
+}
+
+for await (const contact of resend.contacts.listAll({ segmentId, limit: 50 })) {
+  console.log(contact.email);
+}
+```
+
+`listAll` throws if a request fails.
+
 ## Inboxes
 
 Create an inbox and list its threads:

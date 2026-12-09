@@ -1,5 +1,6 @@
 import type { RequestOptions } from '../common/interfaces/request-options.interface';
 import { buildPaginationUrl } from '../common/utils/build-pagination-query';
+import { paginate, warnListWithoutLimit } from '../common/utils/paginate';
 import type { Resend } from '../resend';
 import { ContactImports } from './imports/contact-imports';
 import type {
@@ -122,12 +123,31 @@ export class Contacts {
       return data;
     }
 
+    warnListWithoutLimit(
+      'segment contacts',
+      'resend.contacts.listAll({ segmentId })',
+      options,
+    );
     const url = buildPaginationUrl(`/segments/${segmentId}/contacts`, options);
     const data = await this.resend.get<ListContactsResponseSuccess>(
       url,
       requestOptions,
     );
     return data;
+  }
+
+  listAll(
+    options: Omit<ListContactsOptions, 'after' | 'before'> = {},
+    requestOptions: RequestOptions = {},
+  ): AsyncGenerator<
+    ListContactsResponseSuccess['data'][number],
+    void,
+    undefined
+  > {
+    return paginate(
+      (page) => this.list({ ...options, ...page }, requestOptions),
+      options.limit,
+    );
   }
 
   async get(

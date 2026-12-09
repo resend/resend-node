@@ -3,6 +3,7 @@ import {
   buildPaginationQuery,
   buildPaginationUrl,
 } from '../common/utils/build-pagination-query';
+import { paginate, warnListWithoutLimit } from '../common/utils/paginate';
 import { render } from '../render';
 import type { Resend } from '../resend';
 import type {
@@ -98,10 +99,22 @@ export class Broadcasts {
     return data;
   }
 
+  /**
+   * @deprecated Calling `list` without `limit` is deprecated. From March 9, 2027 the API requires `limit` and returns an error without it. Pass `limit` (1-100), or use `listAll` to fetch every item.
+   */
+  async list(
+    options?: undefined,
+    requestOptions?: RequestOptions,
+  ): Promise<ListBroadcastsResponse>;
+  async list(
+    options?: ListBroadcastsOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ListBroadcastsResponse>;
   async list(
     options: ListBroadcastsOptions = {},
     requestOptions: RequestOptions = {},
   ): Promise<ListBroadcastsResponse> {
+    warnListWithoutLimit('broadcasts', 'resend.broadcasts.listAll()', options);
     const url = buildPaginationUrl('/broadcasts', options);
 
     const data = await this.resend.get<ListBroadcastsResponseSuccess>(
@@ -109,6 +122,20 @@ export class Broadcasts {
       requestOptions,
     );
     return data;
+  }
+
+  listAll(
+    options: Omit<ListBroadcastsOptions, 'after' | 'before'> = {},
+    requestOptions: RequestOptions = {},
+  ): AsyncGenerator<
+    ListBroadcastsResponseSuccess['data'][number],
+    void,
+    undefined
+  > {
+    return paginate(
+      (page) => this.list({ ...options, ...page }, requestOptions),
+      options.limit,
+    );
   }
 
   async get(
