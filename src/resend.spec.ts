@@ -106,6 +106,148 @@ describe('Resend', () => {
     });
   });
 
+  describe('API key', () => {
+    const authorizationHeaders = () =>
+      fetchMock.mock.calls.map(([, init]) =>
+        new Headers(init?.headers).get('Authorization'),
+      );
+
+    afterEach(() => vi.unstubAllEnvs());
+
+    it('sends a string key on every request', async () => {
+      const resend = new Resend('re_string_key');
+      mockSuccessResponse({}, { headers: {} });
+      mockSuccessResponse({}, { headers: {} });
+
+      await resend.apiKeys.list();
+      await resend.apiKeys.list();
+
+      expect(resend.key).toBe('re_string_key');
+      expect(authorizationHeaders()).toEqual([
+        'Bearer re_string_key',
+        'Bearer re_string_key',
+      ]);
+    });
+
+    it('reads RESEND_API_KEY when no key is passed', async () => {
+      vi.stubEnv('RESEND_API_KEY', 're_env_key');
+      const resend = new Resend();
+      mockSuccessResponse({}, { headers: {} });
+
+      await resend.apiKeys.list();
+
+      expect(resend.key).toBe('re_env_key');
+      expect(authorizationHeaders()).toEqual(['Bearer re_env_key']);
+    });
+
+    it('throws when no key is passed and RESEND_API_KEY is empty', () => {
+      vi.stubEnv('RESEND_API_KEY', '');
+
+      expect(() => new Resend()).toThrow('Missing API key');
+    });
+
+    it('calls a key function on every request and not before', async () => {
+      vi.stubEnv('RESEND_API_KEY', 're_env_key');
+      const keyFunction = vi
+        .fn<() => string>()
+        .mockReturnValueOnce('token_1')
+        .mockReturnValueOnce('token_2');
+      const resend = new Resend(keyFunction);
+
+      expect(keyFunction).not.toHaveBeenCalled();
+      expect(resend.key).toBeUndefined();
+
+      mockSuccessResponse({}, { headers: {} });
+      mockSuccessResponse({}, { headers: {} });
+      await resend.apiKeys.list();
+      await resend.apiKeys.list();
+
+      expect(keyFunction).toHaveBeenCalledTimes(2);
+      expect(authorizationHeaders()).toEqual([
+        'Bearer token_1',
+        'Bearer token_2',
+      ]);
+    });
+
+    it('awaits an async key function', async () => {
+      const resend = new Resend(async () => 'async_token');
+      mockSuccessResponse({}, { headers: {} });
+
+      await resend.apiKeys.list();
+
+      expect(authorizationHeaders()).toEqual(['Bearer async_token']);
+    });
+
+    it.each([
+      ['get', (r: Resend) => r.get('/test')],
+      ['post', (r: Resend) => r.post('/test', {})],
+      ['put', (r: Resend) => r.put('/test', {})],
+      ['patch', (r: Resend) => r.patch('/test', {})],
+      ['delete', (r: Resend) => r.delete('/test')],
+    ])('sends the key function result on %s', async (_method, request) => {
+      const resend = new Resend(() => 'verb_token');
+      mockSuccessResponse({}, { headers: {} });
+
+      await request(resend);
+
+      expect(authorizationHeaders()).toEqual(['Bearer verb_token']);
+    });
+
+    it('returns an error without a request when the key function throws', async () => {
+      const resend = new Resend(() => {
+        throw new Error('No OIDC token available');
+      });
+
+      const result = await resend.apiKeys.list();
+
+      expect(result).toEqual({
+        data: null,
+        error: {
+          name: 'application_error',
+          statusCode: null,
+          message: 'No OIDC token available',
+        },
+        headers: null,
+      });
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('returns an error without a request when the key function rejects', async () => {
+      const resend = new Resend(() => Promise.reject(new Error('Expired')));
+
+      const result = await resend.emails.send({
+        from: 'from@example.com',
+        to: 'to@example.com',
+        subject: 'Hello',
+        text: 'Hello',
+      });
+
+      expect(result.error).toEqual({
+        name: 'application_error',
+        statusCode: null,
+        message: 'Expired',
+      });
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('returns an error without a request when the key function returns an empty key', async () => {
+      const resend = new Resend(() => '');
+
+      const result = await resend.apiKeys.list();
+
+      expect(result).toEqual({
+        data: null,
+        error: {
+          name: 'missing_api_key',
+          statusCode: null,
+          message: 'The API key function returned an empty key.',
+        },
+        headers: null,
+      });
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+  });
+
   describe('fetchRequest with custom options', () => {
     it('sends request to custom baseUrl', async () => {
       const customBaseUrl = 'https://custom.api.resend.com';

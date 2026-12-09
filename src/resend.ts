@@ -54,9 +54,17 @@ export interface ResendOptions {
   userAgent?: string;
 }
 
+export type ResendApiKey = string | (() => string | Promise<string>);
+
+type HeadersResult =
+  | { headers: Headers; error: null }
+  | { headers: null; error: ErrorResponse };
+
 export class Resend {
+  readonly key?: string;
   readonly baseUrl: string;
   readonly userAgent: string;
+  private readonly keyFunction?: () => string | Promise<string>;
   private readonly debug: boolean;
   private readonly headers: Headers;
 
@@ -83,19 +91,22 @@ export class Resend {
   readonly usage = new Usage(this);
   readonly webhooks = new Webhooks(this);
 
-  constructor(
-    readonly key?: string,
-    options?: ResendOptions,
-  ) {
-    if (!key) {
-      if (typeof process !== 'undefined' && process.env) {
-        this.key = process.env.RESEND_API_KEY;
-      }
+  constructor(key?: ResendApiKey, options?: ResendOptions) {
+    if (typeof key === 'function') {
+      this.keyFunction = key;
+    } else {
+      this.key = key;
 
       if (!this.key) {
-        throw new Error(
-          'Missing API key. Pass it to the constructor `new Resend("re_123")`',
-        );
+        if (typeof process !== 'undefined' && process.env) {
+          this.key = process.env.RESEND_API_KEY;
+        }
+
+        if (!this.key) {
+          throw new Error(
+            'Missing API key. Pass it to the constructor `new Resend("re_123")`',
+          );
+        }
       }
     }
 
@@ -104,10 +115,50 @@ export class Resend {
     this.debug = isDebugEnabled();
 
     this.headers = new Headers({
-      Authorization: `Bearer ${this.key}`,
       'User-Agent': this.userAgent,
       'Content-Type': 'application/json',
     });
+
+    if (this.key) {
+      this.headers.set('Authorization', `Bearer ${this.key}`);
+    }
+  }
+
+  private async getHeaders(path: string): Promise<HeadersResult> {
+    const headers = new Headers(this.headers);
+
+    if (!this.keyFunction) {
+      return { headers, error: null };
+    }
+
+    let key: string;
+    try {
+      key = await this.keyFunction();
+    } catch (err) {
+      const error: ErrorResponse = {
+        name: 'application_error',
+        statusCode: null,
+        message:
+          err instanceof Error && err.message
+            ? err.message
+            : 'Unable to get the API key from the key function.',
+      };
+      this.logError(error, path);
+      return { headers: null, error };
+    }
+
+    if (!key) {
+      const error: ErrorResponse = {
+        name: 'missing_api_key',
+        statusCode: null,
+        message: 'The API key function returned an empty key.',
+      };
+      this.logError(error, path);
+      return { headers: null, error };
+    }
+
+    headers.set('Authorization', `Bearer ${key}`);
+    return { headers, error: null };
   }
 
   private logError(error: ErrorResponse, path: string, status?: number): void {
@@ -229,8 +280,12 @@ export class Resend {
     path: string,
     entity?: unknown,
     options: PostOptions & IdempotentRequest = {},
-  ) {
-    const headers = new Headers(this.headers);
+  ): Promise<Response<T>> {
+    const headersResult = await this.getHeaders(path);
+    if (headersResult.error) {
+      return { data: null, error: headersResult.error, headers: null };
+    }
+    const { headers } = headersResult;
     const isFormData =
       typeof FormData !== 'undefined' && entity instanceof FormData;
 
@@ -256,8 +311,12 @@ export class Resend {
     return this.fetchRequest<T>(path, requestOptions);
   }
 
-  async get<T>(path: string, options: GetOptions = {}) {
-    const headers = new Headers(this.headers);
+  async get<T>(path: string, options: GetOptions = {}): Promise<Response<T>> {
+    const headersResult = await this.getHeaders(path);
+    if (headersResult.error) {
+      return { data: null, error: headersResult.error, headers: null };
+    }
+    const { headers } = headersResult;
     if (options.headers) {
       for (const [key, value] of new Headers(options.headers).entries()) {
         headers.set(key, value);
@@ -272,8 +331,16 @@ export class Resend {
     return this.fetchRequest<T>(path, requestOptions);
   }
 
-  async put<T>(path: string, entity: unknown, options: PutOptions = {}) {
-    const headers = new Headers(this.headers);
+  async put<T>(
+    path: string,
+    entity: unknown,
+    options: PutOptions = {},
+  ): Promise<Response<T>> {
+    const headersResult = await this.getHeaders(path);
+    if (headersResult.error) {
+      return { data: null, error: headersResult.error, headers: null };
+    }
+    const { headers } = headersResult;
     if (options.headers) {
       for (const [key, value] of new Headers(options.headers).entries()) {
         headers.set(key, value);
@@ -289,8 +356,16 @@ export class Resend {
     return this.fetchRequest<T>(path, requestOptions);
   }
 
-  async patch<T>(path: string, entity: unknown, options: PatchOptions = {}) {
-    const headers = new Headers(this.headers);
+  async patch<T>(
+    path: string,
+    entity: unknown,
+    options: PatchOptions = {},
+  ): Promise<Response<T>> {
+    const headersResult = await this.getHeaders(path);
+    if (headersResult.error) {
+      return { data: null, error: headersResult.error, headers: null };
+    }
+    const { headers } = headersResult;
     if (options.headers) {
       for (const [key, value] of new Headers(options.headers).entries()) {
         headers.set(key, value);
@@ -306,8 +381,16 @@ export class Resend {
     return this.fetchRequest<T>(path, requestOptions);
   }
 
-  async delete<T>(path: string, query?: unknown, options: DeleteOptions = {}) {
-    const headers = new Headers(this.headers);
+  async delete<T>(
+    path: string,
+    query?: unknown,
+    options: DeleteOptions = {},
+  ): Promise<Response<T>> {
+    const headersResult = await this.getHeaders(path);
+    if (headersResult.error) {
+      return { data: null, error: headersResult.error, headers: null };
+    }
+    const { headers } = headersResult;
     if (options.headers) {
       for (const [key, value] of new Headers(options.headers).entries()) {
         headers.set(key, value);
