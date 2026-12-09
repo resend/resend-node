@@ -54,7 +54,9 @@ export interface ResendOptions {
   userAgent?: string;
 }
 
-export type ResendApiKey = string | (() => string | Promise<string>);
+type ResendApiKeyFunction = () => string | Promise<string>;
+
+export type ResendApiKey = string | ResendApiKeyFunction;
 
 type HeadersResult =
   | { headers: Headers; error: null }
@@ -64,7 +66,7 @@ export class Resend {
   readonly key?: string;
   readonly baseUrl: string;
   readonly userAgent: string;
-  private readonly keyFunction?: () => string | Promise<string>;
+  private readonly keyFunction?: ResendApiKeyFunction;
   private readonly debug: boolean;
   private readonly headers: Headers;
 
@@ -124,40 +126,55 @@ export class Resend {
     }
   }
 
+  private keyError(
+    name: 'application_error' | 'missing_api_key' | 'invalid_api_key',
+    message: string,
+    path: string,
+  ): HeadersResult {
+    const error: ErrorResponse = { name, statusCode: null, message };
+    this.logError(error, path);
+    return { headers: null, error };
+  }
+
   private async getHeaders(path: string): Promise<HeadersResult> {
     const headers = new Headers(this.headers);
+    const keyFunction = this.keyFunction;
 
-    if (!this.keyFunction) {
+    if (!keyFunction) {
       return { headers, error: null };
     }
 
-    let key: string;
+    let key: unknown;
     try {
-      key = await this.keyFunction();
+      key = await keyFunction();
     } catch (err) {
-      const error: ErrorResponse = {
-        name: 'application_error',
-        statusCode: null,
-        message:
-          err instanceof Error && err.message
-            ? err.message
-            : 'Unable to get the API key from the key function.',
-      };
-      this.logError(error, path);
-      return { headers: null, error };
+      const detail =
+        err instanceof Error && err.message ? `: ${err.message}` : '.';
+      return this.keyError(
+        'application_error',
+        `Unable to get the API key from the key function${detail}`,
+        path,
+      );
     }
 
-    if (!key) {
-      const error: ErrorResponse = {
-        name: 'missing_api_key',
-        statusCode: null,
-        message: 'The API key function returned an empty key.',
-      };
-      this.logError(error, path);
-      return { headers: null, error };
+    if (typeof key !== 'string' || !key.trim()) {
+      return this.keyError(
+        'missing_api_key',
+        'The API key function must return a non-empty string.',
+        path,
+      );
     }
 
-    headers.set('Authorization', `Bearer ${key}`);
+    try {
+      headers.set('Authorization', `Bearer ${key}`);
+    } catch {
+      return this.keyError(
+        'invalid_api_key',
+        'The API key function returned a key that is not a valid header value.',
+        path,
+      );
+    }
+
     return { headers, error: null };
   }
 
