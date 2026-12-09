@@ -42,17 +42,6 @@ export class Segments {
     return data;
   }
 
-  /**
-   * @deprecated Calling `list` without `limit` is deprecated. From March 9, 2027 the API requires `limit` and returns an error without it. Pass `limit` (1-100), or use `listAll` to fetch every item.
-   */
-  async list(
-    options?: undefined,
-    requestOptions?: RequestOptions,
-  ): Promise<ListSegmentsResponse>;
-  async list(
-    options?: ListSegmentsOptions,
-    requestOptions?: RequestOptions,
-  ): Promise<ListSegmentsResponse>;
   async list(
     options: ListSegmentsOptions = {},
     requestOptions: RequestOptions = {},

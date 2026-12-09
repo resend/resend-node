@@ -30,7 +30,7 @@ describe('list pagination', () => {
 
   afterAll(() => fetchMocker.disableMocks());
 
-  describe('deprecation warning', () => {
+  describe('missing limit warning', () => {
     it('does not warn when `limit` is passed', async () => {
       mockSuccessResponse(page(['a'], false));
       const resend = new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop');
@@ -50,8 +50,8 @@ describe('list pagination', () => {
 
       expect(emitWarning).toHaveBeenCalledTimes(1);
       expect(emitWarning).toHaveBeenCalledWith(
-        'Calling domains list without `limit` is deprecated. From March 9, 2027 the API requires `limit` and returns an error without it. Pass `limit` (1-100), or use resend.domains.listAll() to fetch every item. See https://resend.com/docs/api-reference/pagination',
-        'DeprecationWarning',
+        'From March 9, 2027, calling domains list without `limit` returns only the first 100 items (check `has_more`) instead of every item. Pass `limit` and page with `after`, or use resend.domains.listAll() to fetch every item. See https://resend.com/docs/api-reference/pagination',
+        'ResendWarning',
       );
       expect(requestedUrls()).toEqual([
         'https://api.resend.com/domains',
@@ -70,7 +70,7 @@ describe('list pagination', () => {
       await resend.contacts.list({ segmentId: 'seg_1' });
       expect(emitWarning).toHaveBeenCalledTimes(1);
       expect(emitWarning.mock.calls[0][0]).toContain(
-        'Calling segment contacts list without `limit` is deprecated.',
+        'calling segment contacts list without `limit`',
       );
     });
   });
