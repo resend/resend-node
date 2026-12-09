@@ -78,9 +78,9 @@ export interface AddToSegmentStepConfig {
   segmentId: string;
 }
 
-export type PolicyStepConfig =
-  | { skip: 'never' | 'always' }
-  | { skip: 'for'; duration: string };
+export type SkipRepeatsStepConfig =
+  | { skip: 'for'; duration: string }
+  | { skip: 'always' };
 
 export type AutomationStep =
   | { key: string; type: 'trigger'; config: TriggerStepConfig }
@@ -91,7 +91,7 @@ export type AutomationStep =
   | { key: string; type: 'contact_update'; config: ContactUpdateStepConfig }
   | { key: string; type: 'contact_delete'; config: ContactDeleteStepConfig }
   | { key: string; type: 'add_to_segment'; config: AddToSegmentStepConfig }
-  | { key: string; type: 'policy'; config: PolicyStepConfig };
+  | { key: string; type: 'skip_repeats'; config: SkipRepeatsStepConfig };
 
 export type AutomationConnectionType =
   | 'default'
