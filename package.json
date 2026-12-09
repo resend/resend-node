@@ -1,6 +1,6 @@
 {
   "name": "resend",
-  "version": "6.39.0",
+  "version": "6.43.0",
   "description": "Node.js library for the Resend API",
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
@@ -83,5 +83,5 @@
     "vitest": "4.1.12",
     "vitest-fetch-mock": "0.4.5"
   },
-  "packageManager": "pnpm@12.18.0"
+  "packageManager": "pnpm@12.26.0"
 }

@@ -17,6 +17,7 @@ export type RESEND_ERROR_CODE_KEY =
   | 'monthly_quota_exceeded'
   | 'daily_quota_exceeded'
   | 'rate_limit_exceeded'
+  | 'resource_in_use'
   | 'security_error'
   | 'application_error'
   | 'internal_server_error';
@@ -31,10 +32,19 @@ export type Response<T> = (
   headers: Record<string, string> | null;
 };
 
+export type ErrorResponseUsedBy = {
+  object: 'automation';
+  id: string;
+  name: string;
+  status: 'enabled' | 'draining';
+};
+
 export type ErrorResponse = {
   message: string;
   statusCode: number | null;
-  name: RESEND_ERROR_CODE_KEY;
-};
+} & (
+  | { name: Exclude<RESEND_ERROR_CODE_KEY, 'resource_in_use'> }
+  | { name: 'resource_in_use'; used_by: ErrorResponseUsedBy[] }
+);
 
 export type Tag = { name: string; value: string };
