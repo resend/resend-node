@@ -130,9 +130,10 @@ export class Resend {
     name: 'application_error' | 'missing_api_key' | 'invalid_api_key',
     message: string,
     path: string,
+    cause?: unknown,
   ): HeadersResult {
     const error: ErrorResponse = { name, statusCode: null, message };
-    this.logError(error, path);
+    this.logError(error, path, undefined, cause);
     return { headers: null, error };
   }
 
@@ -140,7 +141,7 @@ export class Resend {
     const headers = new Headers(this.headers);
     const keyFunction = this.keyFunction;
 
-    if (!keyFunction) {
+    if (!keyFunction || hasDotSegment(path)) {
       return { headers, error: null };
     }
 
@@ -148,29 +149,31 @@ export class Resend {
     try {
       key = await keyFunction();
     } catch (err) {
-      const detail =
-        err instanceof Error && err.message ? `: ${err.message}` : '.';
+      const thrown = err instanceof Error ? err.message : err;
+      const detail = typeof thrown === 'string' && thrown ? `: ${thrown}` : '.';
       return this.keyError(
         'application_error',
-        `Unable to get the API key from the key function${detail}`,
+        `Unable to get the API key from the API key function${detail}`,
         path,
+        err,
       );
     }
 
-    if (typeof key !== 'string' || !key.trim()) {
+    const trimmedKey = typeof key === 'string' ? key.trim() : '';
+    if (!trimmedKey) {
       return this.keyError(
         'missing_api_key',
-        'The API key function must return a non-empty string.',
+        'The API key function must return a non-empty string. No request was sent.',
         path,
       );
     }
 
     try {
-      headers.set('Authorization', `Bearer ${key}`);
+      headers.set('Authorization', `Bearer ${trimmedKey}`);
     } catch {
       return this.keyError(
         'invalid_api_key',
-        'The API key function returned a key that is not a valid header value.',
+        'The API key function returned a key that is not a valid header value. No request was sent.',
         path,
       );
     }
@@ -178,7 +181,12 @@ export class Resend {
     return { headers, error: null };
   }
 
-  private logError(error: ErrorResponse, path: string, status?: number): void {
+  private logError(
+    error: ErrorResponse,
+    path: string,
+    status?: number,
+    cause?: unknown,
+  ): void {
     if (!this.debug) {
       return;
     }
@@ -187,6 +195,7 @@ export class Resend {
       ...(status !== undefined && { status }),
       error,
       path,
+      ...(cause !== undefined && { cause }),
     });
   }
 

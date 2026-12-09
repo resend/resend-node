@@ -157,7 +157,6 @@ describe('Resend', () => {
     });
 
     it('calls a key function on every request and not before', async () => {
-      vi.stubEnv('RESEND_API_KEY', 're_env_key');
       const keyFunction = vi
         .fn<() => string>()
         .mockReturnValueOnce('token_1')
@@ -165,7 +164,6 @@ describe('Resend', () => {
       const resend = new Resend(keyFunction);
 
       expect(keyFunction).not.toHaveBeenCalled();
-      expect(resend.key).toBeUndefined();
 
       mockSuccessResponse({}, { headers: {} });
       mockSuccessResponse({}, { headers: {} });
@@ -177,6 +175,59 @@ describe('Resend', () => {
         'Bearer token_1',
         'Bearer token_2',
       ]);
+    });
+
+    it('ignores RESEND_API_KEY when a key function is passed', async () => {
+      vi.stubEnv('RESEND_API_KEY', 're_env_key');
+      const resend = new Resend(() => 'function_token');
+      mockSuccessResponse({}, { headers: {} });
+
+      await resend.apiKeys.list();
+
+      expect(resend.key).toBeUndefined();
+      expect(authorizationHeaders()).toEqual(['Bearer function_token']);
+    });
+
+    it('trims whitespace around the key function result', async () => {
+      const resend = new Resend(() => ' \tpadded_token \n');
+      mockSuccessResponse({}, { headers: {} });
+
+      await resend.apiKeys.list();
+
+      expect(authorizationHeaders()).toEqual(['Bearer padded_token']);
+    });
+
+    it('keeps the other request headers with a key function', async () => {
+      const resend = new Resend(() => 'header_token', {
+        userAgent: 'my-app/1.0',
+      });
+      mockSuccessResponse({}, { headers: {} });
+
+      await resend.post(
+        '/test',
+        {},
+        { idempotencyKey: 'idem-123', headers: { 'X-Custom': 'value' } },
+      );
+
+      const headers = new Headers(fetchMock.mock.calls[0][1]?.headers);
+      expect(Object.fromEntries(headers.entries())).toEqual({
+        authorization: 'Bearer header_token',
+        'content-type': 'application/json',
+        'idempotency-key': 'idem-123',
+        'user-agent': 'my-app/1.0',
+        'x-custom': 'value',
+      });
+    });
+
+    it('does not call the key function for a path with a dot segment', async () => {
+      const keyFunction = vi.fn(() => 'token');
+      const resend = new Resend(keyFunction);
+
+      const result = await resend.domains.remove('..');
+
+      expect(result.error?.name).toBe('invalid_parameter');
+      expect(keyFunction).not.toHaveBeenCalled();
+      expect(fetchMock).not.toHaveBeenCalled();
     });
 
     it('awaits an async key function', async () => {
@@ -229,7 +280,7 @@ describe('Resend', () => {
           name: 'application_error',
           statusCode: null,
           message:
-            'Unable to get the API key from the key function: No token available',
+            'Unable to get the API key from the API key function: No token available',
         },
         headers: null,
       });
@@ -249,20 +300,40 @@ describe('Resend', () => {
       expect(result.error).toEqual({
         name: 'application_error',
         statusCode: null,
-        message: 'Unable to get the API key from the key function: Expired',
+        message: 'Unable to get the API key from the API key function: Expired',
       });
       expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    it('returns a generic error when the key function throws a non-Error', async () => {
-      const resend = new Resend(() => Promise.reject('no token'));
+    it('keeps the text when the key function rejects with a string', async () => {
+      const resend = new Resend(() =>
+        Promise.reject('token service down: 503'),
+      );
 
       const result = await resend.apiKeys.list();
 
       expect(result.error).toEqual({
         name: 'application_error',
         statusCode: null,
-        message: 'Unable to get the API key from the key function.',
+        message:
+          'Unable to get the API key from the API key function: token service down: 503',
+      });
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['an Error with no message', new Error('')],
+      ['an object', { code: 503 }],
+      ['undefined', undefined],
+    ])('returns a generic error when the key function rejects with %s', async (_case, reason) => {
+      const resend = new Resend(() => Promise.reject(reason));
+
+      const result = await resend.apiKeys.list();
+
+      expect(result.error).toEqual({
+        name: 'application_error',
+        statusCode: null,
+        message: 'Unable to get the API key from the API key function.',
       });
       expect(fetchMock).not.toHaveBeenCalled();
     });
@@ -282,7 +353,8 @@ describe('Resend', () => {
         error: {
           name: 'missing_api_key',
           statusCode: null,
-          message: 'The API key function must return a non-empty string.',
+          message:
+            'The API key function must return a non-empty string. No request was sent.',
         },
         headers: null,
       });
@@ -303,7 +375,7 @@ describe('Resend', () => {
           name: 'invalid_api_key',
           statusCode: null,
           message:
-            'The API key function returned a key that is not a valid header value.',
+            'The API key function returned a key that is not a valid header value. No request was sent.',
         },
         headers: null,
       });
@@ -325,6 +397,42 @@ describe('Resend', () => {
 
       expect(result.error?.name).toBe('application_error');
       expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    describe('with RESEND_DEBUG', () => {
+      let consoleError: MockInstance<typeof console.error>;
+
+      beforeEach(() => {
+        vi.stubEnv('RESEND_DEBUG', 'true');
+        consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+      });
+
+      afterEach(() => vi.restoreAllMocks());
+
+      it('logs the key function error with its cause', async () => {
+        const cause = new Error('fetch failed');
+        const resend = new Resend(() => Promise.reject(cause));
+
+        const result = await resend.apiKeys.list();
+
+        expect(consoleError).toHaveBeenCalledWith('[Resend API Error]:', {
+          error: result.error,
+          path: '/api-keys',
+          cause,
+        });
+      });
+
+      it('does not log the key when it is not a valid header value', async () => {
+        const resend = new Resend(() => 'secret\nkey');
+
+        const result = await resend.apiKeys.list();
+
+        expect(consoleError).toHaveBeenCalledWith('[Resend API Error]:', {
+          error: result.error,
+          path: '/api-keys',
+        });
+        expect(JSON.stringify(consoleError.mock.calls)).not.toContain('secret');
+      });
     });
   });
 
