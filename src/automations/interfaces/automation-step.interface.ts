@@ -31,12 +31,7 @@ export type VariablePath =
   | `wait_events.${string}`;
 
 export interface VariableReference {
-  /**
-   * A path to data, not the template variable name: `event.<field>` reads the
-   * event payload, `contact.<field>` reads the contact, and
-   * `wait_events.<event>.<field>` reads an event received by a wait_for_event
-   * step. To send a fixed value, pass it directly instead of `{ var }`.
-   */
+  /** Path to the data, not the template variable name. Pass fixed values directly. */
   var: VariablePath;
 }
 
