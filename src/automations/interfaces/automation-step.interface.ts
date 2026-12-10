@@ -82,7 +82,9 @@ export interface ContactUpdateStepConfig {
   >;
 }
 
-export type ContactDeleteStepConfig = Record<never, never>;
+declare const emptyConfig: unique symbol;
+
+export type ContactDeleteStepConfig = { [emptyConfig]?: never };
 
 export interface AddToSegmentStepConfig {
   segmentId: string;

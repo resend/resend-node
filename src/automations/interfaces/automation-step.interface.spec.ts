@@ -54,24 +54,46 @@ describe('automation step variable references', () => {
 
   it('rejects bare names inside a list of steps', () => {
     const steps: AutomationStep[] = [
-      // @ts-expect-error
       {
         key: 'email',
         type: 'send_email',
         config: {
-          template: { id: 'template-id', variables: { name: { var: 'name' } } },
+          template: {
+            id: 'template-id',
+            variables: {
+              // @ts-expect-error
+              name: { var: 'name' },
+            },
+          },
         },
       },
-      // @ts-expect-error
       {
         key: 'update',
         type: 'contact_update',
-        config: { firstName: { var: 'firstName' } },
+        config: {
+          // @ts-expect-error
+          firstName: { var: 'firstName' },
+        },
       },
-      { key: 'delete', type: 'contact_delete', config: {} },
     ];
 
-    expect(steps).toHaveLength(3);
+    expect(steps).toHaveLength(2);
+  });
+
+  it('rejects config keys on contact_delete', () => {
+    const steps: AutomationStep[] = [
+      { key: 'delete', type: 'contact_delete', config: {} },
+      {
+        key: 'delete_with_config',
+        type: 'contact_delete',
+        config: {
+          // @ts-expect-error
+          firstName: 'Ana',
+        },
+      },
+    ];
+
+    expect(steps).toHaveLength(2);
   });
 
   it('rejects a plain string path', () => {
