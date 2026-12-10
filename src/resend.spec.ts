@@ -1,5 +1,6 @@
 import type { MockInstance } from 'vitest';
 import createFetchMock from 'vitest-fetch-mock';
+import type { ErrorResponse } from './interfaces';
 import { Resend } from './resend';
 import {
   mockErrorResponse,
@@ -180,6 +181,29 @@ describe('Resend', () => {
         error,
         path: '/api-keys',
       });
+    });
+  });
+
+  describe('API error names', () => {
+    it.each<ErrorResponse['name']>([
+      'suspended_api_key',
+      'email_above_quota',
+      'invalid_permission',
+      'forge_not_enabled',
+      'resource_locked',
+      'forge_unavailable',
+      'missing_required_parameter',
+      'return_path_unavailable',
+      'daily_search_quota_exceeded',
+      'dns_lookup_failed',
+      'service_unavailable',
+    ])('returns the documented %s error', async (name) => {
+      mockErrorResponse({ name, message: 'Error' });
+
+      const resend = new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop');
+      const { error } = await resend.apiKeys.list();
+
+      expect(error?.name).toBe(name);
     });
   });
 
