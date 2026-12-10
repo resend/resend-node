@@ -25,22 +25,12 @@ export type ConditionRule =
   | { type: 'and'; rules: ConditionRule[] }
   | { type: 'or'; rules: ConditionRule[] };
 
-export type VariablePath =
-  | `event.${string}`
-  | `contact.${string}`
-  | `wait_events.${string}`;
-
-export interface VariableReference {
-  /** Path to the data, not the template variable name. Pass fixed values directly. */
-  var: VariablePath;
-}
-
 export type TemplateVariableValue =
   | string
   | number
   | boolean
-  | VariableReference
-  | (Record<string, string | number | boolean> & { var?: never })
+  | { var: string }
+  | Record<string, string | number | boolean>
   | Array<
       string | number | boolean | Record<string, string | number | boolean>
     >;
@@ -73,18 +63,16 @@ export interface WaitForEventStepConfig {
 export type ConditionStepConfig = ConditionRule;
 
 export interface ContactUpdateStepConfig {
-  firstName?: string | null | VariableReference;
-  lastName?: string | null | VariableReference;
-  unsubscribed?: boolean | VariableReference;
+  firstName?: string | null | { var: string };
+  lastName?: string | null | { var: string };
+  unsubscribed?: boolean | { var: string };
   properties?: Record<
     string,
-    string | number | boolean | null | VariableReference
+    string | number | boolean | null | { var: string }
   >;
 }
 
-declare const emptyConfig: unique symbol;
-
-export type ContactDeleteStepConfig = { [emptyConfig]?: never };
+export type ContactDeleteStepConfig = Record<string, never>;
 
 export interface AddToSegmentStepConfig {
   segmentId: string;
