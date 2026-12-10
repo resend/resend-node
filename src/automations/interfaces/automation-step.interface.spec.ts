@@ -1,4 +1,5 @@
 import type {
+  AutomationStep,
   ContactUpdateStepConfig,
   SendEmailStepConfig,
   TemplateVariableValue,
@@ -49,6 +50,28 @@ describe('automation step variable references', () => {
     };
 
     expect(config.properties).toBeDefined();
+  });
+
+  it('rejects bare names inside a list of steps', () => {
+    const steps: AutomationStep[] = [
+      // @ts-expect-error
+      {
+        key: 'email',
+        type: 'send_email',
+        config: {
+          template: { id: 'template-id', variables: { name: { var: 'name' } } },
+        },
+      },
+      // @ts-expect-error
+      {
+        key: 'update',
+        type: 'contact_update',
+        config: { firstName: { var: 'firstName' } },
+      },
+      { key: 'delete', type: 'contact_delete', config: {} },
+    ];
+
+    expect(steps).toHaveLength(3);
   });
 
   it('rejects a plain string path', () => {

@@ -82,7 +82,7 @@ export interface ContactUpdateStepConfig {
   >;
 }
 
-export type ContactDeleteStepConfig = Record<string, never>;
+export type ContactDeleteStepConfig = Record<never, never>;
 
 export interface AddToSegmentStepConfig {
   segmentId: string;
