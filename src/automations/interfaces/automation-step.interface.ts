@@ -25,12 +25,27 @@ export type ConditionRule =
   | { type: 'and'; rules: ConditionRule[] }
   | { type: 'or'; rules: ConditionRule[] };
 
+export type VariablePath =
+  | `event.${string}`
+  | `contact.${string}`
+  | `wait_events.${string}`;
+
+export interface VariableReference {
+  /**
+   * A path to data, not the template variable name: `event.<field>` reads the
+   * event payload, `contact.<field>` reads the contact, and
+   * `wait_events.<event>.<field>` reads an event received by a wait_for_event
+   * step. To send a fixed value, pass it directly instead of `{ var }`.
+   */
+  var: VariablePath;
+}
+
 export type TemplateVariableValue =
   | string
   | number
   | boolean
-  | { var: string }
-  | Record<string, string | number | boolean>
+  | VariableReference
+  | (Record<string, string | number | boolean> & { var?: never })
   | Array<
       string | number | boolean | Record<string, string | number | boolean>
     >;
@@ -63,12 +78,12 @@ export interface WaitForEventStepConfig {
 export type ConditionStepConfig = ConditionRule;
 
 export interface ContactUpdateStepConfig {
-  firstName?: string | null | { var: string };
-  lastName?: string | null | { var: string };
-  unsubscribed?: boolean | { var: string };
+  firstName?: string | null | VariableReference;
+  lastName?: string | null | VariableReference;
+  unsubscribed?: boolean | VariableReference;
   properties?: Record<
     string,
-    string | number | boolean | null | { var: string }
+    string | number | boolean | null | VariableReference
   >;
 }
 

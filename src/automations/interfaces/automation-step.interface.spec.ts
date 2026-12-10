@@ -1,0 +1,61 @@
+import type {
+  ContactUpdateStepConfig,
+  SendEmailStepConfig,
+  TemplateVariableValue,
+} from './automation-step.interface';
+
+describe('automation step variable references', () => {
+  it('accepts paths that start with event., contact. or wait_events.', () => {
+    const values: TemplateVariableValue[] = [
+      { var: 'event.firstName' },
+      { var: 'contact.first_name' },
+      { var: 'wait_events.user.verified.first_name' },
+      'Ana',
+      { plan: 'pro' },
+      ['a', 'b'],
+    ];
+
+    expect(values).toHaveLength(6);
+  });
+
+  it('rejects bare names and other prefixes in send_email variables', () => {
+    const config: SendEmailStepConfig = {
+      template: {
+        id: 'template-id',
+        variables: {
+          // @ts-expect-error
+          bare: { var: 'firstName' },
+          // @ts-expect-error
+          payload: { var: 'payload.x' },
+          valid: { var: 'event.firstName' },
+        },
+      },
+    };
+
+    expect(config.template.variables).toBeDefined();
+  });
+
+  it('rejects bare names and other prefixes in contact_update fields', () => {
+    const config: ContactUpdateStepConfig = {
+      // @ts-expect-error
+      firstName: { var: 'firstName' },
+      // @ts-expect-error
+      lastName: { var: 'payload.last_name' },
+      properties: {
+        // @ts-expect-error
+        plan: { var: 'plan' },
+        company: { var: 'contact.company' },
+      },
+    };
+
+    expect(config.properties).toBeDefined();
+  });
+
+  it('rejects a plain string path', () => {
+    const path: string = 'event.firstName';
+    // @ts-expect-error
+    const value: TemplateVariableValue = { var: path };
+
+    expect(value).toBeDefined();
+  });
+});
