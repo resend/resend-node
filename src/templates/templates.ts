@@ -133,9 +133,15 @@ export class Templates {
     payload: UpdateTemplateOptions,
     requestOptions: RequestOptions = {},
   ): Promise<UpdateTemplateResponse> {
+    const body: UpdateTemplateOptions = { ...payload };
+
+    if (payload.react) {
+      body.html = await render(payload.react);
+    }
+
     const data = await this.resend.patch<UpdateTemplateResponseSuccess>(
       `/templates/${identifier}`,
-      parseTemplateToApiOptions(payload),
+      parseTemplateToApiOptions(body),
       requestOptions,
     );
     return data;

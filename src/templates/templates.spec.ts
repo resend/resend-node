@@ -537,6 +537,25 @@ describe('Templates', () => {
       `);
     });
 
+    it('updates a template with React component', async () => {
+      const id = 'fd61172c-cafc-40f5-b049-b45947779a29';
+      const mockReactComponent = {
+        type: 'div',
+        props: { children: 'Updated Welcome!' },
+      } as React.ReactElement;
+
+      mockRender.mockResolvedValueOnce('<div>Updated Welcome!</div>');
+      mockSuccessResponse({ object: 'template', id });
+
+      const resend = new Resend(TEST_API_KEY);
+      await resend.templates.update(id, { react: mockReactComponent });
+
+      expect(mockRender).toHaveBeenCalledWith(mockReactComponent);
+      expect(JSON.parse(fetchMock.mock.calls[0][1]?.body as string)).toEqual({
+        html: '<div>Updated Welcome!</div>',
+      });
+    });
+
     it('throws error when template not found', async () => {
       const id = '5262504e-8ed7-4fac-bd16-0d4be94bc9f2';
       const payload: UpdateTemplateOptions = {
