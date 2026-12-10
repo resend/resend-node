@@ -19,7 +19,7 @@ describe('automation step variable references', () => {
     expect(values).toHaveLength(6);
   });
 
-  it('rejects bare names and other prefixes in send_email variables', () => {
+  it('rejects bare names, other prefixes and extra keys in send_email variables', () => {
     const config: SendEmailStepConfig = {
       template: {
         id: 'template-id',
@@ -28,6 +28,8 @@ describe('automation step variable references', () => {
           bare: { var: 'firstName' },
           // @ts-expect-error
           payload: { var: 'payload.x' },
+          // @ts-expect-error
+          fallback: { var: 'event.firstName', fallback: 'there' },
           valid: { var: 'event.firstName' },
         },
       },
@@ -36,12 +38,14 @@ describe('automation step variable references', () => {
     expect(config.template.variables).toBeDefined();
   });
 
-  it('rejects bare names and other prefixes in contact_update fields', () => {
+  it('rejects bare names, other prefixes and extra keys in contact_update fields', () => {
     const config: ContactUpdateStepConfig = {
       // @ts-expect-error
       firstName: { var: 'firstName' },
       // @ts-expect-error
       lastName: { var: 'payload.last_name' },
+      // @ts-expect-error
+      unsubscribed: { var: 'event.unsubscribed', fallback: false },
       properties: {
         // @ts-expect-error
         plan: { var: 'plan' },
