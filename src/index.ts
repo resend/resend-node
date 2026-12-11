@@ -25,6 +25,7 @@ export type {
 export * from './logs/interfaces';
 export * from './oauth-grants/interfaces';
 export { Resend, type ResendOptions } from './resend';
+export * from './security-checks/interfaces';
 export * from './segments/interfaces';
 export * from './suppressions/batch/interfaces';
 export * from './suppressions/interfaces';
