@@ -90,6 +90,10 @@ export interface AddToSegmentStepConfig {
   segmentId: string;
 }
 
+export type SkipRepeatsStepConfig =
+  | { skip: 'for'; duration: string }
+  | { skip: 'always' };
+
 export type AutomationStep =
   | { key: string; type: 'trigger'; config: TriggerStepConfig }
   | { key: string; type: 'delay'; config: DelayStepConfig }
@@ -98,7 +102,8 @@ export type AutomationStep =
   | { key: string; type: 'condition'; config: ConditionStepConfig }
   | { key: string; type: 'contact_update'; config: ContactUpdateStepConfig }
   | { key: string; type: 'contact_delete'; config: ContactDeleteStepConfig }
-  | { key: string; type: 'add_to_segment'; config: AddToSegmentStepConfig };
+  | { key: string; type: 'add_to_segment'; config: AddToSegmentStepConfig }
+  | { key: string; type: 'skip_repeats'; config: SkipRepeatsStepConfig };
 
 export type AutomationConnectionType =
   | 'default'
