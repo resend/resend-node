@@ -1,5 +1,6 @@
 import type { RequestOptions } from '../common/interfaces/request-options.interface';
 import { buildPaginationUrl } from '../common/utils/build-pagination-query';
+import { warnListWithoutLimit } from '../common/utils/warn-list-without-limit';
 import type { Resend } from '../resend';
 import type {
   CreateApiKeyOptions,
@@ -42,6 +43,7 @@ export class ApiKeys {
     options: ListApiKeysOptions = {},
     requestOptions: RequestOptions = {},
   ): Promise<ListApiKeysResponse> {
+    warnListWithoutLimit('api keys', options);
     const url = buildPaginationUrl('/api-keys', options);
 
     const data = await this.resend.get<ListApiKeysResponseSuccess>(

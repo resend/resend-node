@@ -1,6 +1,7 @@
 import type { RequestOptions } from '../common/interfaces/request-options.interface';
 import { buildPaginationUrl } from '../common/utils/build-pagination-query';
 import { parseDomainToApiOptions } from '../common/utils/parse-domain-to-api-options';
+import { warnListWithoutLimit } from '../common/utils/warn-list-without-limit';
 import type { Resend } from '../resend';
 import { DomainClaims } from './claims/domain-claims';
 import { Forge } from './forge/forge';
@@ -59,6 +60,7 @@ export class Domains {
     options: ListDomainsOptions = {},
     requestOptions: RequestOptions = {},
   ): Promise<ListDomainsResponse> {
+    warnListWithoutLimit('domains', options);
     const url = buildPaginationUrl('/domains', options);
 
     const data = await this.resend.get<ListDomainsResponseSuccess>(

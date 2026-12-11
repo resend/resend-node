@@ -1,5 +1,6 @@
 import type { RequestOptions } from '../common/interfaces/request-options.interface';
 import { buildPaginationUrl } from '../common/utils/build-pagination-query';
+import { warnListWithoutLimit } from '../common/utils/warn-list-without-limit';
 import type { Resend } from '../resend';
 import { ContactImports } from './imports/contact-imports';
 import type {
@@ -122,6 +123,7 @@ export class Contacts {
       return data;
     }
 
+    warnListWithoutLimit('segment contacts', options);
     const url = buildPaginationUrl(`/segments/${segmentId}/contacts`, options);
     const data = await this.resend.get<ListContactsResponseSuccess>(
       url,
