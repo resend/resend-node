@@ -15,6 +15,10 @@ import type {
   GetDomainResponseSuccess,
 } from './interfaces/get-domain.interface';
 import type {
+  GetDomainConnectLinkResponse,
+  GetDomainConnectLinkResponseSuccess,
+} from './interfaces/get-domain-connect-link.interface';
+import type {
   ListDomainsOptions,
   ListDomainsResponse,
   ListDomainsResponseSuccess,
@@ -74,6 +78,18 @@ export class Domains {
   ): Promise<GetDomainResponse> {
     const data = await this.resend.get<GetDomainResponseSuccess>(
       `/domains/${id}`,
+      requestOptions,
+    );
+
+    return data;
+  }
+
+  async getConnectLink(
+    id: string,
+    requestOptions: RequestOptions = {},
+  ): Promise<GetDomainConnectLinkResponse> {
+    const data = await this.resend.get<GetDomainConnectLinkResponseSuccess>(
+      `/domains/${id}/connect-link`,
       requestOptions,
     );
 
