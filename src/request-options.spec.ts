@@ -231,6 +231,10 @@ const calls: Record<string, Call> = {
   'oauthGrants.list': (o) => resend.oauthGrants.list({}, o),
   'oauthGrants.revoke': (o) => resend.oauthGrants.revoke('id', o),
 
+  'securityChecks.get': (o) => resend.securityChecks.get('id', o),
+  'securityChecks.list': (o) => resend.securityChecks.list(o),
+  'securityChecks.recheck': (o) => resend.securityChecks.recheck(o),
+
   'segments.create': (o) => resend.segments.create({ name: 'segment' }, o),
   'segments.list': (o) => resend.segments.list({}, o),
   'segments.get': (o) => resend.segments.get('id', o),
