@@ -175,7 +175,7 @@ await resend.templates
 
 ## Pagination
 
-List methods return one page at a time. Pass `limit` (1-100) and an `after` or `before` cursor:
+Paginated list methods return one page at a time. Pass `limit` (1-100) and an `after` or `before` cursor:
 
 ```ts
 const { data } = await resend.domains.list({ limit: 50 });
@@ -188,7 +188,10 @@ for await (const domain of resend.domains.listAll()) {
   console.log(domain.name);
 }
 
-for await (const contact of resend.contacts.listAll({ segmentId, limit: 50 })) {
+for await (const contact of resend.contacts.listAll({
+  segmentId: 'seg_123',
+  limit: 50,
+})) {
   console.log(contact.email);
 }
 ```
