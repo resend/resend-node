@@ -8,6 +8,7 @@ import type {
 } from './interfaces/create-domain-options.interface';
 import type { DomainRegion } from './interfaces/domain';
 import type { GetDomainResponseSuccess } from './interfaces/get-domain.interface';
+import type { GetDomainConnectLinkResponseSuccess } from './interfaces/get-domain-connect-link.interface';
 import type { ListDomainsResponseSuccess } from './interfaces/list-domains.interface';
 import type { RemoveDomainsResponseSuccess } from './interfaces/remove-domain.interface';
 import type { UpdateDomainsResponseSuccess } from './interfaces/update-domain.interface';
@@ -1190,6 +1191,78 @@ describe('Domains', () => {
 
       const result = await resend.domains.get('1234');
       expect(result.data?.status).toBe('partially_failed');
+    });
+  });
+
+  describe('getConnectLink', () => {
+    it('returns the links for a supported DNS provider', async () => {
+      const response: GetDomainConnectLinkResponseSuccess = {
+        object: 'connect_link',
+        supported: true,
+        dns_provider: 'Cloudflare',
+        links: [
+          {
+            purpose: 'mail',
+            url: 'https://dash.cloudflare.com/domainconnect/v2/domainTemplates/providers/resend.com/services/mail-send-and-receive-hybrid/apply?domain=example.com',
+          },
+        ],
+      };
+      mockSuccessResponse(response, { headers: {} });
+
+      const resend = new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop');
+
+      await expect(
+        resend.domains.getConnectLink('5262504e-8ed7-4fac-bd16-0d4be94bc9f2'),
+      ).resolves.toEqual({
+        data: response,
+        error: null,
+        headers: { 'content-type': 'application/json' },
+      });
+      expect(fetchMock).toHaveBeenCalledWith(
+        'https://api.resend.com/domains/5262504e-8ed7-4fac-bd16-0d4be94bc9f2/connect-link',
+        expect.objectContaining({
+          method: 'GET',
+          headers: expect.any(Headers),
+        }),
+      );
+    });
+
+    it('returns no links for an unsupported DNS provider', async () => {
+      const response: GetDomainConnectLinkResponseSuccess = {
+        object: 'connect_link',
+        supported: false,
+      };
+      mockSuccessResponse(response, { headers: {} });
+
+      const resend = new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop');
+
+      await expect(
+        resend.domains.getConnectLink('5262504e-8ed7-4fac-bd16-0d4be94bc9f2'),
+      ).resolves.toEqual({
+        data: response,
+        error: null,
+        headers: { 'content-type': 'application/json' },
+      });
+    });
+
+    it('returns the error when the domain is not found', async () => {
+      const response: ErrorResponse = {
+        name: 'not_found',
+        message: 'Domain not found',
+        statusCode: 404,
+      };
+      fetchMock.mockOnce(JSON.stringify(response), {
+        status: 404,
+        headers: { 'content-type': 'application/json' },
+      });
+
+      const resend = new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop');
+
+      await expect(resend.domains.getConnectLink('1234')).resolves.toEqual({
+        data: null,
+        error: response,
+        headers: { 'content-type': 'application/json' },
+      });
     });
   });
 
