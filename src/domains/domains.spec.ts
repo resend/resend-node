@@ -1199,7 +1199,7 @@ describe('Domains', () => {
       const response: GetDomainConnectLinkResponseSuccess = {
         object: 'connect_link',
         supported: true,
-        dns_provider: 'Cloudflare',
+        dns_provider: 'cloudflare',
         links: [
           {
             purpose: 'mail',
