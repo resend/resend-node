@@ -181,22 +181,21 @@ Paginated list methods return one page at a time. Pass `limit` (1-100) and an `a
 const { data } = await resend.domains.list({ limit: 50 });
 ```
 
-From March 9, 2027, listing API keys, broadcasts, domains, segments (audiences), or the contacts of a segment without `limit` returns only the first 100 items, with `has_more` set if there are more. Today these calls return every item. To go through every item, use `listAll`, which requests page after page for you:
+From March 9, 2027, listing API keys, broadcasts, domains, segments (audiences), or the contacts of a segment without `limit` returns only the first 100 items, with `has_more` set if there are more. Today these calls return every item, and the SDK prints a one-time `ResendWarning` when they're made without `limit`. To get every item, page with `after`:
 
 ```ts
-for await (const domain of resend.domains.listAll()) {
-  console.log(domain.name);
-}
+const domains = [];
+let after: string | undefined;
 
-for await (const contact of resend.contacts.listAll({
-  segmentId: 'seg_123',
-  limit: 50,
-})) {
-  console.log(contact.email);
+while (true) {
+  const { data, error } = await resend.domains.list({ limit: 100, after });
+  if (error) throw error;
+
+  domains.push(...data.data);
+  if (!data.has_more) break;
+  after = data.data[data.data.length - 1].id;
 }
 ```
-
-`listAll` throws if a request fails.
 
 ## Inboxes
 

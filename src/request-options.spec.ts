@@ -13,7 +13,6 @@ type Call = (requestOptions: RequestOptions) => unknown;
 const calls: Record<string, Call> = {
   'apiKeys.create': (o) => resend.apiKeys.create({ name: 'key' }, o),
   'apiKeys.list': (o) => resend.apiKeys.list({}, o),
-  'apiKeys.listAll': (o) => resend.apiKeys.listAll({}, o).next(),
   'apiKeys.update': (o) => resend.apiKeys.update('id', { name: 'key' }, o),
   'apiKeys.remove': (o) => resend.apiKeys.remove('id', o),
 
@@ -54,7 +53,6 @@ const calls: Record<string, Call> = {
     ),
   'broadcasts.send': (o) => resend.broadcasts.send('id', undefined, o),
   'broadcasts.list': (o) => resend.broadcasts.list({}, o),
-  'broadcasts.listAll': (o) => resend.broadcasts.listAll({}, o).next(),
   'broadcasts.get': (o) => resend.broadcasts.get('id', o),
   'broadcasts.recipients': (o) =>
     resend.broadcasts.recipients('id', { type: 'delivered' }, o),
@@ -76,7 +74,6 @@ const calls: Record<string, Call> = {
   'contacts.create': (o) =>
     resend.contacts.create({ email: 'a@resend.com' }, o),
   'contacts.list': (o) => resend.contacts.list({}, o),
-  'contacts.listAll': (o) => resend.contacts.listAll({}, o).next(),
   'contacts.get': (o) => resend.contacts.get('id', o),
   'contacts.update': (o) =>
     resend.contacts.update({ id: 'id', firstName: 'A' }, o),
@@ -100,7 +97,6 @@ const calls: Record<string, Call> = {
 
   'domains.create': (o) => resend.domains.create({ name: 'resend.com' }, o),
   'domains.list': (o) => resend.domains.list({}, o),
-  'domains.listAll': (o) => resend.domains.listAll({}, o).next(),
   'domains.get': (o) => resend.domains.get('id', o),
   'domains.update': (o) =>
     resend.domains.update({ id: 'id', openTracking: true }, o),
@@ -237,7 +233,6 @@ const calls: Record<string, Call> = {
 
   'segments.create': (o) => resend.segments.create({ name: 'segment' }, o),
   'segments.list': (o) => resend.segments.list({}, o),
-  'segments.listAll': (o) => resend.segments.listAll({}, o).next(),
   'segments.get': (o) => resend.segments.get('id', o),
   'segments.update': (o) =>
     resend.segments.update('id', { name: 'segment' }, o),

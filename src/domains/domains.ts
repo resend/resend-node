@@ -1,7 +1,7 @@
 import type { RequestOptions } from '../common/interfaces/request-options.interface';
 import { buildPaginationUrl } from '../common/utils/build-pagination-query';
-import { paginate, warnListWithoutLimit } from '../common/utils/paginate';
 import { parseDomainToApiOptions } from '../common/utils/parse-domain-to-api-options';
+import { warnListWithoutLimit } from '../common/utils/warn-list-without-limit';
 import type { Resend } from '../resend';
 import { DomainClaims } from './claims/domain-claims';
 import { Forge } from './forge/forge';
@@ -60,7 +60,7 @@ export class Domains {
     options: ListDomainsOptions = {},
     requestOptions: RequestOptions = {},
   ): Promise<ListDomainsResponse> {
-    warnListWithoutLimit('domains', 'resend.domains.listAll()', options);
+    warnListWithoutLimit('domains', options);
     const url = buildPaginationUrl('/domains', options);
 
     const data = await this.resend.get<ListDomainsResponseSuccess>(
@@ -68,20 +68,6 @@ export class Domains {
       requestOptions,
     );
     return data;
-  }
-
-  listAll(
-    options: Omit<ListDomainsOptions, 'after' | 'before'> = {},
-    requestOptions: RequestOptions = {},
-  ): AsyncGenerator<
-    ListDomainsResponseSuccess['data'][number],
-    void,
-    undefined
-  > {
-    return paginate(
-      (page) => this.list({ ...options, ...page }, requestOptions),
-      options.limit,
-    );
   }
 
   async get(
