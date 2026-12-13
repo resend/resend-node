@@ -1,4 +1,5 @@
 import type { RequestOptions } from '../common/interfaces/request-options.interface';
+import { buildPaginationUrl } from '../common/utils/build-pagination-query';
 import type { Resend } from '../resend';
 import type {
   CreateTopicOptions,
@@ -10,6 +11,7 @@ import type {
   GetTopicResponseSuccess,
 } from './interfaces/get-topic.interface';
 import type {
+  ListTopicsOptions,
   ListTopicsResponse,
   ListTopicsResponseSuccess,
 } from './interfaces/list-topics.interface';
@@ -44,13 +46,17 @@ export class Topics {
     return data;
   }
 
-  async list(requestOptions: RequestOptions = {}): Promise<ListTopicsResponse> {
-    const data = await this.resend.get<ListTopicsResponseSuccess>(
-      '/topics',
-      requestOptions,
-    );
+  async list(
+    { headers, signal, ...options }: ListTopicsOptions & RequestOptions = {},
+    requestOptions: RequestOptions = {},
+  ): Promise<ListTopicsResponse> {
+    const url = buildPaginationUrl('/topics', options);
 
-    return data;
+    return this.resend.get<ListTopicsResponseSuccess>(url, {
+      headers,
+      signal,
+      ...requestOptions,
+    });
   }
 
   async get(
