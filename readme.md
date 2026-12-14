@@ -181,7 +181,7 @@ Paginated list methods return one page at a time. Pass `limit` (1-100) and an `a
 const { data } = await resend.domains.list({ limit: 50 });
 ```
 
-From March 9, 2027, listing API keys, broadcasts, domains, segments (audiences), or the contacts of a segment without `limit` returns only the first 100 items, with `has_more` set if there are more. Today these calls return every item, and the SDK prints a one-time `ResendWarning` when they're made without `limit`. To get every item, page with `after`:
+From March 9, 2027, listing API keys, broadcasts, domains, segments (audiences), or the contacts of a segment without `limit` returns only the first 20 items, with `has_more` set if there are more. Today these calls return every item, and the SDK prints a one-time `ResendWarning` when they're made without `limit`. To get every item, page with `after`:
 
 ```ts
 const domains = [];

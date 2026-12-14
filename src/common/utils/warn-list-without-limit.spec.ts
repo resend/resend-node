@@ -46,7 +46,7 @@ describe('list without limit', () => {
 
     expect(emitWarning).toHaveBeenCalledTimes(1);
     expect(emitWarning).toHaveBeenCalledWith(
-      'From March 9, 2027, calling domains list without `limit` returns only the first 100 items (check `has_more`) instead of every item. Pass `limit` and page with `after`. See https://resend.com/docs/api-reference/pagination',
+      'From March 9, 2027, calling domains list without `limit` returns only the first 20 items (check `has_more`) instead of every item. Pass `limit` and page with `after`. See https://resend.com/docs/api-reference/pagination',
       'ResendWarning',
     );
     expect(requestedUrls()).toEqual([

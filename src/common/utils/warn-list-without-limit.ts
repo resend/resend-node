@@ -9,7 +9,7 @@ export function warnListWithoutLimit(
   }
   warnedResources.add(resource);
 
-  const message = `From March 9, 2027, calling ${resource} list without \`limit\` returns only the first 100 items (check \`has_more\`) instead of every item. Pass \`limit\` and page with \`after\`. See https://resend.com/docs/api-reference/pagination`;
+  const message = `From March 9, 2027, calling ${resource} list without \`limit\` returns only the first 20 items (check \`has_more\`) instead of every item. Pass \`limit\` and page with \`after\`. See https://resend.com/docs/api-reference/pagination`;
 
   if (
     typeof process !== 'undefined' &&
