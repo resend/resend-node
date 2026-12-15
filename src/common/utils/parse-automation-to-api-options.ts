@@ -119,6 +119,10 @@ export function parseStepConfig(
       };
     case 'skip_repeats':
       return { key: step.key, type: step.type, config: step.config };
+    default: {
+      const { key, type, config } = step as AutomationStepApiOptions;
+      return { key, type, config };
+    }
   }
 }
 

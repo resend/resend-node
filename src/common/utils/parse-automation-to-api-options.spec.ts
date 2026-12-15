@@ -1,3 +1,4 @@
+import type { AutomationStep } from '../../automations/interfaces/automation-step.interface';
 import type { CreateAutomationOptions } from '../../automations/interfaces/create-automation-options.interface';
 import type { SendEventOptions } from '../../events/interfaces/send-event.interface';
 import {
@@ -242,6 +243,29 @@ describe('parseAutomationToApiOptions', () => {
           template: { id: 'tmpl_123' },
           topic_id: 'b6d24b8e-af0b-4c3c-be0c-359bbd97381e',
         },
+      },
+    ]);
+  });
+
+  it('passes steps with an unknown type through unchanged', () => {
+    const unknownStep = {
+      key: 'topic_1',
+      type: 'topic_update',
+      config: { topic_id: 'topic_123', subscription: 'opt_in' },
+    } as unknown as AutomationStep;
+    const automation: CreateAutomationOptions = {
+      name: 'Unknown Step Automation',
+      steps: [unknownStep],
+      connections: [],
+    };
+
+    const apiOptions = parseAutomationToApiOptions(automation);
+
+    expect(apiOptions.steps).toEqual([
+      {
+        key: 'topic_1',
+        type: 'topic_update',
+        config: { topic_id: 'topic_123', subscription: 'opt_in' },
       },
     ]);
   });
