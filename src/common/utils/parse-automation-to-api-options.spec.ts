@@ -78,6 +78,16 @@ describe('parseAutomationToApiOptions', () => {
           type: 'add_to_segment',
           config: { segmentId: 'seg_abc123' },
         },
+        {
+          key: 'once_1',
+          type: 'skip_repeats',
+          config: { skip: 'always' },
+        },
+        {
+          key: 'once_2',
+          type: 'skip_repeats',
+          config: { skip: 'for', duration: '30 days' },
+        },
       ],
       connections: [
         { from: 'trigger_1', to: 'delay_1' },
@@ -159,6 +169,16 @@ describe('parseAutomationToApiOptions', () => {
           key: 'segment_1',
           type: 'add_to_segment',
           config: { segment_id: 'seg_abc123' },
+        },
+        {
+          key: 'once_1',
+          type: 'skip_repeats',
+          config: { skip: 'always' },
+        },
+        {
+          key: 'once_2',
+          type: 'skip_repeats',
+          config: { skip: 'for', duration: '30 days' },
         },
       ],
       connections: [
