@@ -17,6 +17,11 @@ describe('parseAutomationToApiOptions', () => {
           config: { eventName: 'user.signed_up' },
         },
         {
+          key: 'skip_repeats_1',
+          type: 'skip_repeats',
+          config: { skip: 'for', duration: '7 days' },
+        },
+        {
           key: 'delay_1',
           type: 'delay',
           config: { duration: '1 hour' },
@@ -80,7 +85,8 @@ describe('parseAutomationToApiOptions', () => {
         },
       ],
       connections: [
-        { from: 'trigger_1', to: 'delay_1' },
+        { from: 'trigger_1', to: 'skip_repeats_1' },
+        { from: 'skip_repeats_1', to: 'delay_1' },
         { from: 'delay_1', to: 'send_1', type: 'default' },
         { from: 'send_1', to: 'wait_1' },
         { from: 'wait_1', to: 'cond_1', type: 'event_received' },
@@ -97,6 +103,11 @@ describe('parseAutomationToApiOptions', () => {
           key: 'trigger_1',
           type: 'trigger',
           config: { event_name: 'user.signed_up' },
+        },
+        {
+          key: 'skip_repeats_1',
+          type: 'skip_repeats',
+          config: { skip: 'for', duration: '7 days' },
         },
         {
           key: 'delay_1',
@@ -162,7 +173,8 @@ describe('parseAutomationToApiOptions', () => {
         },
       ],
       connections: [
-        { from: 'trigger_1', to: 'delay_1', type: undefined },
+        { from: 'trigger_1', to: 'skip_repeats_1', type: undefined },
+        { from: 'skip_repeats_1', to: 'delay_1', type: undefined },
         { from: 'delay_1', to: 'send_1', type: 'default' },
         { from: 'send_1', to: 'wait_1', type: undefined },
         { from: 'wait_1', to: 'cond_1', type: 'event_received' },

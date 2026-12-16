@@ -117,6 +117,8 @@ export function parseStepConfig(
         type: step.type,
         config: renameFields(step.config, ADD_TO_SEGMENT_FIELDS),
       };
+    case 'skip_repeats':
+      return { key: step.key, type: step.type, config: step.config };
   }
 }
 
