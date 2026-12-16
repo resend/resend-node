@@ -17,6 +17,7 @@ export interface UpdateTemplateOptions
   extends Partial<
     Pick<Template, 'name' | 'subject' | 'html' | 'text' | 'from' | 'alias'>
   > {
+  react?: React.ReactNode;
   variables?: TemplateVariableUpdateOptions[];
   replyTo?: string[] | string;
 }
