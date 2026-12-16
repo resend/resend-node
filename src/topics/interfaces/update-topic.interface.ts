@@ -5,6 +5,7 @@ export interface UpdateTopicOptions {
   id: string;
   name?: string;
   description?: string;
+  visibility?: Topic['visibility'];
 }
 
 export type UpdateTopicResponseSuccess = Pick<Topic, 'id'>;
