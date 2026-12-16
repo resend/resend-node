@@ -261,7 +261,7 @@ const calls: Record<string, Call> = {
 
   'topics.create': (o) =>
     resend.topics.create({ name: 'topic', defaultSubscription: 'opt_in' }, o),
-  'topics.list': (o) => resend.topics.list(o),
+  'topics.list': (o) => resend.topics.list({}, o),
   'topics.get': (o) => resend.topics.get('id', o),
   'topics.update': (o) => resend.topics.update({ id: 'id', name: 'topic' }, o),
   'topics.remove': (o) => resend.topics.remove('id', o),
