@@ -47,16 +47,16 @@ export class Topics {
   }
 
   async list(
-    options: ListTopicsOptions = {},
+    { headers, signal, ...options }: ListTopicsOptions & RequestOptions = {},
     requestOptions: RequestOptions = {},
   ): Promise<ListTopicsResponse> {
     const url = buildPaginationUrl('/topics', options);
 
-    const data = await this.resend.get<ListTopicsResponseSuccess>(
-      url,
-      requestOptions,
-    );
-    return data;
+    return this.resend.get<ListTopicsResponseSuccess>(url, {
+      headers,
+      signal,
+      ...requestOptions,
+    });
   }
 
   async get(
