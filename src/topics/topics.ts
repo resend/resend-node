@@ -47,7 +47,7 @@ export class Topics {
   }
 
   async list(
-    { headers, signal, ...options }: ListTopicsOptions & RequestOptions = {},
+    { headers, signal, ...options }: ListTopicsOptions = {},
     requestOptions: RequestOptions = {},
   ): Promise<ListTopicsResponse> {
     const url = buildPaginationUrl('/topics', options);
