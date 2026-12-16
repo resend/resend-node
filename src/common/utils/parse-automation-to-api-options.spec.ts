@@ -63,7 +63,7 @@ describe('parseAutomationToApiOptions', () => {
           type: 'contact_update',
           config: {
             firstName: 'Jane',
-            lastName: { var: 'payload.last_name' },
+            lastName: { var: 'event.last_name' },
             unsubscribed: false,
             properties: { plan: 'pro' },
           },
@@ -145,7 +145,7 @@ describe('parseAutomationToApiOptions', () => {
           type: 'contact_update',
           config: {
             first_name: 'Jane',
-            last_name: { var: 'payload.last_name' },
+            last_name: { var: 'event.last_name' },
             unsubscribed: false,
             properties: { plan: 'pro' },
           },
