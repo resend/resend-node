@@ -144,12 +144,18 @@ export class Resend {
         try {
           const rawError = await response.text();
           const parsedError = JSON.parse(rawError);
+          const error =
+            parsedError !== null &&
+            typeof parsedError === 'object' &&
+            !('statusCode' in parsedError)
+              ? { ...parsedError, statusCode: response.status }
+              : parsedError;
 
-          this.logError(parsedError, path, response.status);
+          this.logError(error, path, response.status);
 
           return {
             data: null,
-            error: parsedError,
+            error,
             headers: Object.fromEntries(response.headers.entries()),
           };
         } catch (err) {
