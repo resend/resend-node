@@ -131,6 +131,44 @@ describe('automation step variable references', () => {
     expect(steps).toHaveLength(5);
   });
 
+  it('accepts only opt_in and opt_out on topic_update', () => {
+    const steps: AutomationStep[] = [
+      {
+        key: 'opt_in',
+        type: 'topic_update',
+        config: { topicId: 'topic_123', subscription: 'opt_in' },
+      },
+      {
+        key: 'opt_out',
+        type: 'topic_update',
+        config: { topicId: 'topic_123', subscription: 'opt_out' },
+      },
+      {
+        key: 'missing_topic_id',
+        type: 'topic_update',
+        // @ts-expect-error
+        config: { subscription: 'opt_in' },
+      },
+      {
+        key: 'missing_subscription',
+        type: 'topic_update',
+        // @ts-expect-error
+        config: { topicId: 'topic_123' },
+      },
+      {
+        key: 'bad_subscription',
+        type: 'topic_update',
+        config: {
+          topicId: 'topic_123',
+          // @ts-expect-error
+          subscription: 'subscribed',
+        },
+      },
+    ];
+
+    expect(steps).toHaveLength(5);
+  });
+
   it('rejects a plain string path', () => {
     const path: string = 'event.firstName';
     // @ts-expect-error
