@@ -16,6 +16,11 @@ import type {
   ListAutomationRunsResponse,
   ListAutomationRunsResponseSuccess,
 } from './interfaces/list-automation-runs.interface';
+import type {
+  RetryAutomationRunOptions,
+  RetryAutomationRunResponse,
+  RetryAutomationRunResponseSuccess,
+} from './interfaces/retry-automation-run.interface';
 
 export class AutomationRuns {
   constructor(private readonly resend: Resend) {}
@@ -63,6 +68,18 @@ export class AutomationRuns {
   ): Promise<CancelAutomationRunResponse> {
     const data = await this.resend.post<CancelAutomationRunResponseSuccess>(
       `/automations/${options.automationId}/runs/${options.runId}/cancel`,
+      undefined,
+      requestOptions,
+    );
+    return data;
+  }
+
+  async retry(
+    options: RetryAutomationRunOptions,
+    requestOptions: RequestOptions = {},
+  ): Promise<RetryAutomationRunResponse> {
+    const data = await this.resend.post<RetryAutomationRunResponseSuccess>(
+      `/automations/${options.automationId}/runs/${options.runId}/retry`,
       undefined,
       requestOptions,
     );
