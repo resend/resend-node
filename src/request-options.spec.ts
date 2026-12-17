@@ -34,6 +34,8 @@ const calls: Record<string, Call> = {
     resend.automations.runs.get({ automationId: 'id', runId: 'id' }, o),
   'automations.runs.list': (o) =>
     resend.automations.runs.list({ automationId: 'id' }, o),
+  'automations.runs.retry': (o) =>
+    resend.automations.runs.retry({ automationId: 'id', runId: 'id' }, o),
 
   'batch.send': (o) =>
     resend.batch.send(
