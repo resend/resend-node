@@ -27,6 +27,7 @@ describe('Topics', () => {
         name: 'Newsletter',
         description: 'Weekly newsletter updates',
         defaultSubscription: 'opt_in',
+        visibility: 'private',
       };
       const response: CreateTopicResponseSuccess = {
         id: '3deaccfb-f47f-440a-8875-ea14b1716b43',
@@ -48,6 +49,12 @@ describe('Topics', () => {
           },
         }
       `);
+      expect(
+        JSON.parse(fetchMock.mock.calls[0][1]?.body as string),
+      ).toMatchObject({
+        default_subscription: 'opt_in',
+        visibility: 'private',
+      });
     });
 
     it('throws error when missing name', async () => {
@@ -120,14 +127,33 @@ describe('Topics', () => {
   });
 
   describe('list', () => {
+    it.each([
+      [{ limit: 1, after: 'topic-1' }, 'limit=1&after=topic-1'],
+      [{ limit: 2, before: 'topic-3' }, 'limit=2&before=topic-3'],
+    ] as const)('paginates topics with %o', async (options, query) => {
+      mockSuccessResponse({ object: 'list', data: [], has_more: true }, {});
+      const resend = new Resend('re_test');
+      const { signal } = new AbortController();
+      const { data } = await resend.topics.list(options, { signal });
+
+      expect(fetchMock).toHaveBeenCalledWith(
+        `https://api.resend.com/topics?${query}`,
+        expect.objectContaining({ method: 'GET', signal }),
+      );
+      expect(data?.has_more).toBe(true);
+    });
+
     it('lists topics', async () => {
       const response: ListTopicsResponseSuccess = {
+        object: 'list',
+        has_more: false,
         data: [
           {
             id: 'b6d24b8e-af0b-4c3c-be0c-359bbd97381e',
             name: 'Newsletter',
             description: 'Weekly newsletter updates',
             default_subscription: 'opt_in',
+            visibility: 'private',
             created_at: '2023-04-07 23:13:52.669661+00',
           },
           {
@@ -135,6 +161,7 @@ describe('Topics', () => {
             name: 'Product Updates',
             description: 'Product announcements and updates',
             default_subscription: 'opt_out',
+            visibility: 'public',
             created_at: '2023-04-07 23:13:20.417116+00',
           },
         ],
@@ -153,6 +180,7 @@ describe('Topics', () => {
                 "description": "Weekly newsletter updates",
                 "id": "b6d24b8e-af0b-4c3c-be0c-359bbd97381e",
                 "name": "Newsletter",
+                "visibility": "private",
               },
               {
                 "created_at": "2023-04-07 23:13:20.417116+00",
@@ -160,8 +188,11 @@ describe('Topics', () => {
                 "description": "Product announcements and updates",
                 "id": "ac7503ac-e027-4aea-94b3-b0acd46f65f9",
                 "name": "Product Updates",
+                "visibility": "public",
               },
             ],
+            "has_more": false,
+            "object": "list",
           },
           "error": null,
           "headers": {
@@ -213,6 +244,7 @@ describe('Topics', () => {
         name: 'Newsletter',
         description: 'Weekly newsletter updates',
         default_subscription: 'opt_in',
+        visibility: 'private',
         created_at: '2024-01-16 18:12:26.514+00',
       };
 
@@ -229,6 +261,7 @@ describe('Topics', () => {
             "description": "Weekly newsletter updates",
             "id": "fd61172c-cafc-40f5-b049-b45947779a29",
             "name": "Newsletter",
+            "visibility": "private",
           },
           "error": null,
           "headers": {
@@ -262,6 +295,7 @@ describe('Topics', () => {
         id: '3d4a472d-bc6d-4dd2-aa9d-d3d50ce87223',
         name: 'Updated Newsletter',
         description: 'Updated weekly newsletter',
+        visibility: 'public',
       };
       const response = {
         id: '3d4a472d-bc6d-4dd2-aa9d-d3d50ce87223',
@@ -283,6 +317,11 @@ describe('Topics', () => {
           },
         }
       `);
+      expect(
+        JSON.parse(fetchMock.mock.calls[0][1]?.body as string),
+      ).toMatchObject({
+        visibility: 'public',
+      });
     });
 
     it('returns error when missing id', async () => {

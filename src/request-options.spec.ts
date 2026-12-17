@@ -34,6 +34,8 @@ const calls: Record<string, Call> = {
     resend.automations.runs.get({ automationId: 'id', runId: 'id' }, o),
   'automations.runs.list': (o) =>
     resend.automations.runs.list({ automationId: 'id' }, o),
+  'automations.runs.retry': (o) =>
+    resend.automations.runs.retry({ automationId: 'id', runId: 'id' }, o),
 
   'batch.send': (o) =>
     resend.batch.send(
@@ -98,6 +100,7 @@ const calls: Record<string, Call> = {
   'domains.create': (o) => resend.domains.create({ name: 'resend.com' }, o),
   'domains.list': (o) => resend.domains.list({}, o),
   'domains.get': (o) => resend.domains.get('id', o),
+  'domains.getConnectLink': (o) => resend.domains.getConnectLink('id', o),
   'domains.update': (o) =>
     resend.domains.update({ id: 'id', openTracking: true }, o),
   'domains.remove': (o) => resend.domains.remove('id', o),
