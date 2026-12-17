@@ -328,16 +328,20 @@ describe('retry', () => {
       runId: 'wr_456',
     };
 
-    mockErrorResponse(
-      {
+    fetchMock.mockOnce(
+      JSON.stringify({
         name: 'run_quota_exceeded',
         message: 'You have reached your automation run quota.',
-      },
+        statusCode: 429,
+      }),
       { status: 429 },
     );
 
     const resend = new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop');
     const result = await resend.automations.runs.retry(options);
-    expect(result.error).toMatchObject({ name: 'run_quota_exceeded' });
+    expect(result.error).toMatchObject({
+      name: 'run_quota_exceeded',
+      statusCode: 429,
+    });
   });
 });
