@@ -10,4 +10,8 @@ export type {
   RecheckSecurityChecksResponse,
   RecheckSecurityChecksResponseSuccess,
 } from './recheck-security-checks.interface';
-export type { SecurityCheck, SecurityCheckFinding } from './security-check';
+export type {
+  SecurityCheck,
+  SecurityCheckFinding,
+  SecurityCheckId,
+} from './security-check';
