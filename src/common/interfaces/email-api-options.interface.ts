@@ -1,3 +1,4 @@
+import type { EmailHeaders } from '../../emails/interfaces/email-headers.interface';
 import type { Tag } from '../../interfaces';
 
 export interface EmailApiAttachment {
@@ -13,7 +14,7 @@ export interface EmailApiOptions {
   to: string | string[];
   subject?: string;
   region?: string;
-  headers?: Record<string, string>;
+  headers?: EmailHeaders;
   html?: string;
   text?: string;
   bcc?: string | string[];

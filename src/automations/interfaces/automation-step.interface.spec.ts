@@ -100,6 +100,37 @@ describe('automation step variable references', () => {
     expect(steps).toHaveLength(2);
   });
 
+  it('accepts only the always and for shapes on skip_repeats', () => {
+    const steps: AutomationStep[] = [
+      { key: 'always', type: 'skip_repeats', config: { skip: 'always' } },
+      {
+        key: 'for',
+        type: 'skip_repeats',
+        config: { skip: 'for', duration: '7 days' },
+      },
+      {
+        key: 'for_without_duration',
+        type: 'skip_repeats',
+        // @ts-expect-error
+        config: { skip: 'for' },
+      },
+      {
+        key: 'always_with_duration',
+        type: 'skip_repeats',
+        // @ts-expect-error
+        config: { skip: 'always', duration: '7 days' },
+      },
+      {
+        key: 'unknown_skip',
+        type: 'skip_repeats',
+        // @ts-expect-error
+        config: { skip: 'never' },
+      },
+    ];
+
+    expect(steps).toHaveLength(5);
+  });
+
   it('rejects a plain string path', () => {
     const path: string = 'event.firstName';
     // @ts-expect-error
