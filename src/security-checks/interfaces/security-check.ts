@@ -1,3 +1,14 @@
+export type SecurityCheckId =
+  | 'team.mfa_required'
+  | 'team.owner_ratio'
+  | 'members.mfa_enabled'
+  | 'members.recently_signed_in'
+  | 'api_keys.recently_used'
+  | 'api_keys.least_privilege'
+  | 'oauth_grants.recently_used'
+  | 'sdks.up_to_date'
+  | (string & {});
+
 export type SecurityCheckFinding =
   | {
       object: 'api_key';
@@ -20,7 +31,7 @@ export type SecurityCheckFinding =
 
 export interface SecurityCheck {
   object: 'security_check';
-  id: string;
+  id: SecurityCheckId;
   severity: 'high' | 'medium' | 'low';
   status: 'passed' | 'failed' | 'unknown';
   title: string;

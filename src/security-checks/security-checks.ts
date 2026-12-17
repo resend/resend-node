@@ -7,6 +7,7 @@ import type {
   ListSecurityChecksResponseSuccess,
   RecheckSecurityChecksResponse,
   RecheckSecurityChecksResponseSuccess,
+  SecurityCheckId,
 } from './interfaces';
 
 export class SecurityChecks {
@@ -23,7 +24,7 @@ export class SecurityChecks {
   }
 
   async get(
-    id: string,
+    id: SecurityCheckId,
     requestOptions: RequestOptions = {},
   ): Promise<GetSecurityCheckResponse> {
     const data = await this.resend.get<GetSecurityCheckResponseSuccess>(
