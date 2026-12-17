@@ -30,6 +30,7 @@ import type {
   RemoveAutomationResponseSuccess,
 } from './interfaces/remove-automation.interface';
 import type {
+  StopAutomationOptions,
   StopAutomationResponse,
   StopAutomationResponseSuccess,
 } from './interfaces/stop-automation.interface';
@@ -145,11 +146,12 @@ export class Automations {
 
   async stop(
     id: string,
-    requestOptions: RequestOptions = {},
+    options: StopAutomationOptions = {},
   ): Promise<StopAutomationResponse> {
+    const { drain, ...requestOptions } = options;
     const data = await this.resend.post<StopAutomationResponseSuccess>(
       `/automations/${id}/stop`,
-      undefined,
+      drain === undefined ? undefined : { drain },
       requestOptions,
     );
     return data;
