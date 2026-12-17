@@ -54,9 +54,19 @@ export interface ResendOptions {
   userAgent?: string;
 }
 
+type ResendApiKeyFunction = () => string | Promise<string>;
+
+export type ResendApiKey = string | ResendApiKeyFunction;
+
+type HeadersResult =
+  | { headers: Headers; error: null }
+  | { headers: null; error: ErrorResponse };
+
 export class Resend {
+  readonly key?: string;
   readonly baseUrl: string;
   readonly userAgent: string;
+  private readonly keyFunction?: ResendApiKeyFunction;
   private readonly debug: boolean;
   private readonly headers: Headers;
 
@@ -83,19 +93,22 @@ export class Resend {
   readonly usage = new Usage(this);
   readonly webhooks = new Webhooks(this);
 
-  constructor(
-    readonly key?: string,
-    options?: ResendOptions,
-  ) {
-    if (!key) {
-      if (typeof process !== 'undefined' && process.env) {
-        this.key = process.env.RESEND_API_KEY;
-      }
+  constructor(key?: ResendApiKey, options?: ResendOptions) {
+    if (typeof key === 'function') {
+      this.keyFunction = key;
+    } else {
+      this.key = key;
 
       if (!this.key) {
-        throw new Error(
-          'Missing API key. Pass it to the constructor `new Resend("re_123")`',
-        );
+        if (typeof process !== 'undefined' && process.env) {
+          this.key = process.env.RESEND_API_KEY;
+        }
+
+        if (!this.key) {
+          throw new Error(
+            'Missing API key. Pass it to the constructor `new Resend("re_123")`',
+          );
+        }
       }
     }
 
@@ -104,13 +117,76 @@ export class Resend {
     this.debug = isDebugEnabled();
 
     this.headers = new Headers({
-      Authorization: `Bearer ${this.key}`,
       'User-Agent': this.userAgent,
       'Content-Type': 'application/json',
     });
+
+    if (this.key) {
+      this.headers.set('Authorization', `Bearer ${this.key}`);
+    }
   }
 
-  private logError(error: ErrorResponse, path: string, status?: number): void {
+  private keyError(
+    name: 'application_error' | 'missing_api_key' | 'invalid_api_key',
+    message: string,
+    path: string,
+    cause?: unknown,
+  ): HeadersResult {
+    const error: ErrorResponse = { name, statusCode: null, message };
+    this.logError(error, path, undefined, cause);
+    return { headers: null, error };
+  }
+
+  private async getHeaders(path: string): Promise<HeadersResult> {
+    const headers = new Headers(this.headers);
+    const keyFunction = this.keyFunction;
+
+    if (!keyFunction || hasDotSegment(path)) {
+      return { headers, error: null };
+    }
+
+    let key: unknown;
+    try {
+      key = await keyFunction();
+    } catch (err) {
+      const thrown = err instanceof Error ? err.message : err;
+      const detail = typeof thrown === 'string' && thrown ? `: ${thrown}` : '.';
+      return this.keyError(
+        'application_error',
+        `Unable to get the API key from the API key function${detail}`,
+        path,
+        err,
+      );
+    }
+
+    const trimmedKey = typeof key === 'string' ? key.trim() : '';
+    if (!trimmedKey) {
+      return this.keyError(
+        'missing_api_key',
+        'The API key function must return a non-empty string. No request was sent.',
+        path,
+      );
+    }
+
+    try {
+      headers.set('Authorization', `Bearer ${trimmedKey}`);
+    } catch {
+      return this.keyError(
+        'invalid_api_key',
+        'The API key function returned a key that is not a valid header value. No request was sent.',
+        path,
+      );
+    }
+
+    return { headers, error: null };
+  }
+
+  private logError(
+    error: ErrorResponse,
+    path: string,
+    status?: number,
+    cause?: unknown,
+  ): void {
     if (!this.debug) {
       return;
     }
@@ -119,6 +195,7 @@ export class Resend {
       ...(status !== undefined && { status }),
       error,
       path,
+      ...(cause !== undefined && { cause }),
     });
   }
 
@@ -229,8 +306,12 @@ export class Resend {
     path: string,
     entity?: unknown,
     options: PostOptions & IdempotentRequest = {},
-  ) {
-    const headers = new Headers(this.headers);
+  ): Promise<Response<T>> {
+    const headersResult = await this.getHeaders(path);
+    if (headersResult.error) {
+      return { data: null, error: headersResult.error, headers: null };
+    }
+    const { headers } = headersResult;
     const isFormData =
       typeof FormData !== 'undefined' && entity instanceof FormData;
 
@@ -256,8 +337,12 @@ export class Resend {
     return this.fetchRequest<T>(path, requestOptions);
   }
 
-  async get<T>(path: string, options: GetOptions = {}) {
-    const headers = new Headers(this.headers);
+  async get<T>(path: string, options: GetOptions = {}): Promise<Response<T>> {
+    const headersResult = await this.getHeaders(path);
+    if (headersResult.error) {
+      return { data: null, error: headersResult.error, headers: null };
+    }
+    const { headers } = headersResult;
     if (options.headers) {
       for (const [key, value] of new Headers(options.headers).entries()) {
         headers.set(key, value);
@@ -272,8 +357,16 @@ export class Resend {
     return this.fetchRequest<T>(path, requestOptions);
   }
 
-  async put<T>(path: string, entity: unknown, options: PutOptions = {}) {
-    const headers = new Headers(this.headers);
+  async put<T>(
+    path: string,
+    entity: unknown,
+    options: PutOptions = {},
+  ): Promise<Response<T>> {
+    const headersResult = await this.getHeaders(path);
+    if (headersResult.error) {
+      return { data: null, error: headersResult.error, headers: null };
+    }
+    const { headers } = headersResult;
     if (options.headers) {
       for (const [key, value] of new Headers(options.headers).entries()) {
         headers.set(key, value);
@@ -289,8 +382,16 @@ export class Resend {
     return this.fetchRequest<T>(path, requestOptions);
   }
 
-  async patch<T>(path: string, entity: unknown, options: PatchOptions = {}) {
-    const headers = new Headers(this.headers);
+  async patch<T>(
+    path: string,
+    entity: unknown,
+    options: PatchOptions = {},
+  ): Promise<Response<T>> {
+    const headersResult = await this.getHeaders(path);
+    if (headersResult.error) {
+      return { data: null, error: headersResult.error, headers: null };
+    }
+    const { headers } = headersResult;
     if (options.headers) {
       for (const [key, value] of new Headers(options.headers).entries()) {
         headers.set(key, value);
@@ -306,8 +407,16 @@ export class Resend {
     return this.fetchRequest<T>(path, requestOptions);
   }
 
-  async delete<T>(path: string, query?: unknown, options: DeleteOptions = {}) {
-    const headers = new Headers(this.headers);
+  async delete<T>(
+    path: string,
+    query?: unknown,
+    options: DeleteOptions = {},
+  ): Promise<Response<T>> {
+    const headersResult = await this.getHeaders(path);
+    if (headersResult.error) {
+      return { data: null, error: headersResult.error, headers: null };
+    }
+    const { headers } = headersResult;
     if (options.headers) {
       for (const [key, value] of new Headers(options.headers).entries()) {
         headers.set(key, value);
