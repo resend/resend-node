@@ -3,6 +3,7 @@ import type { PostOptions } from '../../common/interfaces';
 import type { IdempotentRequest } from '../../common/interfaces/idempotent-request.interface';
 import type { RequireAtLeastOne } from '../../common/interfaces/require-at-least-one';
 import type { Response } from '../../interfaces';
+import type { EmailHeaders } from './email-headers.interface';
 
 interface EmailRenderOptions {
   /**
@@ -68,7 +69,7 @@ interface CreateEmailBaseOptions {
    *
    * @link https://resend.com/docs/api-reference/emails/send-email#body-parameters
    */
-  headers?: Record<string, string>;
+  headers?: EmailHeaders;
   /**
    * Reply-to email address. For multiple addresses, send as an array of strings.
    *

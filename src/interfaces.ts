@@ -17,6 +17,7 @@ export type RESEND_ERROR_CODE_KEY =
   | 'monthly_quota_exceeded'
   | 'daily_quota_exceeded'
   | 'rate_limit_exceeded'
+  | 'run_quota_exceeded'
   | 'resource_in_use'
   | 'security_error'
   | 'application_error'

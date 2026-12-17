@@ -5,6 +5,7 @@ export interface CreateTopicOptions {
   name: string;
   description?: string;
   defaultSubscription: 'opt_in' | 'opt_out';
+  visibility?: Topic['visibility'];
 }
 
 export type CreateTopicResponseSuccess = Pick<Topic, 'id'>;

@@ -16,6 +16,10 @@ import type {
   ListAutomationRunsOptions,
   ListAutomationRunsResponseSuccess,
 } from './interfaces/list-automation-runs.interface';
+import type {
+  RetryAutomationRunOptions,
+  RetryAutomationRunResponseSuccess,
+} from './interfaces/retry-automation-run.interface';
 
 const fetchMocker = createFetchMock(vi);
 fetchMocker.enableMocks();
@@ -276,5 +280,68 @@ describe('cancel', () => {
     const resend = new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop');
     const result = await resend.automations.runs.cancel(options);
     expect(result.error).toMatchObject({ name: 'validation_error' });
+  });
+});
+
+describe('retry', () => {
+  it('retries an automation run', async () => {
+    const options: RetryAutomationRunOptions = {
+      automationId: 'wf_123',
+      runId: 'wr_456',
+    };
+    const response: RetryAutomationRunResponseSuccess = {
+      object: 'automation_run',
+      id: 'wr_789',
+    };
+
+    mockSuccessResponse(response, {});
+
+    const resend = new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop');
+    const result = await resend.automations.runs.retry(options);
+
+    expect(result.data).toEqual(response);
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://api.resend.com/automations/wf_123/runs/wr_456/retry',
+      expect.objectContaining({ method: 'POST' }),
+    );
+  });
+
+  it('returns error when the run cannot be retried', async () => {
+    const options: RetryAutomationRunOptions = {
+      automationId: 'wf_123',
+      runId: 'wr_456',
+    };
+
+    mockErrorResponse(
+      { name: 'validation_error', message: 'This run was already retried.' },
+      {},
+    );
+
+    const resend = new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop');
+    const result = await resend.automations.runs.retry(options);
+    expect(result.error).toMatchObject({ name: 'validation_error' });
+  });
+
+  it('returns error when the team is over its run quota', async () => {
+    const options: RetryAutomationRunOptions = {
+      automationId: 'wf_123',
+      runId: 'wr_456',
+    };
+
+    fetchMock.mockOnce(
+      JSON.stringify({
+        name: 'run_quota_exceeded',
+        message: 'You have reached your automation run quota.',
+        statusCode: 429,
+      }),
+      { status: 429 },
+    );
+
+    const resend = new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop');
+    const result = await resend.automations.runs.retry(options);
+    expect(result.error).toMatchObject({
+      name: 'run_quota_exceeded',
+      statusCode: 429,
+    });
   });
 });

@@ -1,3 +1,4 @@
+import type { AutomationStep } from '../../automations/interfaces/automation-step.interface';
 import type { CreateAutomationOptions } from '../../automations/interfaces/create-automation-options.interface';
 import type { SendEventOptions } from '../../events/interfaces/send-event.interface';
 import {
@@ -63,7 +64,7 @@ describe('parseAutomationToApiOptions', () => {
           type: 'contact_update',
           config: {
             firstName: 'Jane',
-            lastName: { var: 'payload.last_name' },
+            lastName: { var: 'event.last_name' },
             unsubscribed: false,
             properties: { plan: 'pro' },
           },
@@ -77,6 +78,16 @@ describe('parseAutomationToApiOptions', () => {
           key: 'segment_1',
           type: 'add_to_segment',
           config: { segmentId: 'seg_abc123' },
+        },
+        {
+          key: 'once_1',
+          type: 'skip_repeats',
+          config: { skip: 'always' },
+        },
+        {
+          key: 'once_2',
+          type: 'skip_repeats',
+          config: { skip: 'for', duration: '30 days' },
         },
       ],
       connections: [
@@ -145,7 +156,7 @@ describe('parseAutomationToApiOptions', () => {
           type: 'contact_update',
           config: {
             first_name: 'Jane',
-            last_name: { var: 'payload.last_name' },
+            last_name: { var: 'event.last_name' },
             unsubscribed: false,
             properties: { plan: 'pro' },
           },
@@ -159,6 +170,16 @@ describe('parseAutomationToApiOptions', () => {
           key: 'segment_1',
           type: 'add_to_segment',
           config: { segment_id: 'seg_abc123' },
+        },
+        {
+          key: 'once_1',
+          type: 'skip_repeats',
+          config: { skip: 'always' },
+        },
+        {
+          key: 'once_2',
+          type: 'skip_repeats',
+          config: { skip: 'for', duration: '30 days' },
         },
       ],
       connections: [
@@ -222,6 +243,29 @@ describe('parseAutomationToApiOptions', () => {
           template: { id: 'tmpl_123' },
           topic_id: 'b6d24b8e-af0b-4c3c-be0c-359bbd97381e',
         },
+      },
+    ]);
+  });
+
+  it('passes steps with an unknown type through unchanged', () => {
+    const unknownStep = {
+      key: 'topic_1',
+      type: 'topic_update',
+      config: { topic_id: 'topic_123', subscription: 'opt_in' },
+    } as unknown as AutomationStep;
+    const automation: CreateAutomationOptions = {
+      name: 'Unknown Step Automation',
+      steps: [unknownStep],
+      connections: [],
+    };
+
+    const apiOptions = parseAutomationToApiOptions(automation);
+
+    expect(apiOptions.steps).toEqual([
+      {
+        key: 'topic_1',
+        type: 'topic_update',
+        config: { topic_id: 'topic_123', subscription: 'opt_in' },
       },
     ]);
   });
