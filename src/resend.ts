@@ -21,6 +21,7 @@ import { Inboxes } from './inboxes/inboxes';
 import type { ErrorResponse, Response } from './interfaces';
 import { Logs } from './logs/logs';
 import { OAuthGrants } from './oauth-grants/oauth-grants';
+import { SecurityChecks } from './security-checks/security-checks';
 import { Segments } from './segments/segments';
 import { Suppressions } from './suppressions/suppressions';
 import { Templates } from './templates/templates';
@@ -77,6 +78,7 @@ export class Resend {
   readonly inboxes = new Inboxes(this);
   readonly logs = new Logs(this);
   readonly oauthGrants = new OAuthGrants(this);
+  readonly securityChecks = new SecurityChecks(this);
   readonly suppressions = new Suppressions(this);
   readonly templates = new Templates(this);
   readonly topics = new Topics(this);
