@@ -1,4 +1,5 @@
 import { buildPaginationUrl } from '../../common/utils/build-pagination-query';
+import { pathEscape } from '../../common/utils/path-escape';
 import type { Resend } from '../../resend';
 import type {
   ListContactTopicsOptions,
@@ -32,7 +33,7 @@ export class ContactTopics {
       };
     }
 
-    const identifier = payload.email ? payload.email : payload.id;
+    const identifier = pathEscape(payload.email || payload.id || '');
     return this.resend.patch<UpdateContactTopicsResponseSuccess>(
       `/contacts/${identifier}/topics`,
       payload.topics,
@@ -56,7 +57,7 @@ export class ContactTopics {
       };
     }
 
-    const identifier = options.email ? options.email : options.id;
+    const identifier = pathEscape(options.email || options.id || '');
     const url = buildPaginationUrl(`/contacts/${identifier}/topics`, options);
 
     return this.resend.get<ListContactTopicsResponseSuccess>(

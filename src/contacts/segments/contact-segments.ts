@@ -1,5 +1,6 @@
 import type { RequestOptions } from '../../common/interfaces/request-options.interface';
 import { buildPaginationUrl } from '../../common/utils/build-pagination-query';
+import { pathEscape } from '../../common/utils/path-escape';
 import type { Resend } from '../../resend';
 import type {
   AddContactSegmentOptions,
@@ -36,7 +37,7 @@ export class ContactSegments {
       };
     }
 
-    const identifier = options.email ? options.email : options.contactId;
+    const identifier = pathEscape(options.email || options.contactId || '');
     const url = buildPaginationUrl(`/contacts/${identifier}/segments`, options);
 
     const data = await this.resend.get<ListContactSegmentsResponseSuccess>(
@@ -62,7 +63,7 @@ export class ContactSegments {
       };
     }
 
-    const identifier = options.email ? options.email : options.contactId;
+    const identifier = pathEscape(options.email || options.contactId || '');
     return this.resend.post<AddContactSegmentResponseSuccess>(
       `/contacts/${identifier}/segments/${options.segmentId}`,
       undefined,
@@ -86,7 +87,7 @@ export class ContactSegments {
       };
     }
 
-    const identifier = options.email ? options.email : options.contactId;
+    const identifier = pathEscape(options.email || options.contactId || '');
     return this.resend.delete<RemoveContactSegmentResponseSuccess>(
       `/contacts/${identifier}/segments/${options.segmentId}`,
       undefined,
