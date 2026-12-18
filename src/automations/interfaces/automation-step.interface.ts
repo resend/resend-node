@@ -94,6 +94,11 @@ export type SkipRepeatsStepConfig =
   | { skip: 'always' }
   | { skip: 'for'; duration: string };
 
+export interface TopicUpdateStepConfig {
+  topicId: string;
+  subscription: 'opt_in' | 'opt_out';
+}
+
 export type AutomationStep =
   | { key: string; type: 'trigger'; config: TriggerStepConfig }
   | { key: string; type: 'delay'; config: DelayStepConfig }
@@ -103,7 +108,8 @@ export type AutomationStep =
   | { key: string; type: 'contact_update'; config: ContactUpdateStepConfig }
   | { key: string; type: 'contact_delete'; config: ContactDeleteStepConfig }
   | { key: string; type: 'add_to_segment'; config: AddToSegmentStepConfig }
-  | { key: string; type: 'skip_repeats'; config: SkipRepeatsStepConfig };
+  | { key: string; type: 'skip_repeats'; config: SkipRepeatsStepConfig }
+  | { key: string; type: 'topic_update'; config: TopicUpdateStepConfig };
 
 export type AutomationConnectionType =
   | 'default'

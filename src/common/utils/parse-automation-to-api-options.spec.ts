@@ -89,6 +89,11 @@ describe('parseAutomationToApiOptions', () => {
           type: 'skip_repeats',
           config: { skip: 'for', duration: '30 days' },
         },
+        {
+          key: 'topic_1',
+          type: 'topic_update',
+          config: { topicId: 'topic_123', subscription: 'opt_in' },
+        },
       ],
       connections: [
         { from: 'trigger_1', to: 'delay_1' },
@@ -181,6 +186,11 @@ describe('parseAutomationToApiOptions', () => {
           type: 'skip_repeats',
           config: { skip: 'for', duration: '30 days' },
         },
+        {
+          key: 'topic_1',
+          type: 'topic_update',
+          config: { topic_id: 'topic_123', subscription: 'opt_in' },
+        },
       ],
       connections: [
         { from: 'trigger_1', to: 'delay_1', type: undefined },
@@ -247,11 +257,35 @@ describe('parseAutomationToApiOptions', () => {
     ]);
   });
 
+  it('converts topic_update topicId to topic_id', () => {
+    const automation: CreateAutomationOptions = {
+      name: 'Topic Update Automation',
+      steps: [
+        {
+          key: 'topic_1',
+          type: 'topic_update',
+          config: { topicId: 'topic_123', subscription: 'opt_out' },
+        },
+      ],
+      connections: [],
+    };
+
+    const apiOptions = parseAutomationToApiOptions(automation);
+
+    expect(apiOptions.steps).toEqual([
+      {
+        key: 'topic_1',
+        type: 'topic_update',
+        config: { topic_id: 'topic_123', subscription: 'opt_out' },
+      },
+    ]);
+  });
+
   it('passes steps with an unknown type through unchanged', () => {
     const unknownStep = {
-      key: 'topic_1',
-      type: 'topic_update',
-      config: { topic_id: 'topic_123', subscription: 'opt_in' },
+      key: 'future_1',
+      type: 'future_step',
+      config: { some_id: 'id_123', mode: 'once' },
     } as unknown as AutomationStep;
     const automation: CreateAutomationOptions = {
       name: 'Unknown Step Automation',
@@ -263,9 +297,9 @@ describe('parseAutomationToApiOptions', () => {
 
     expect(apiOptions.steps).toEqual([
       {
-        key: 'topic_1',
-        type: 'topic_update',
-        config: { topic_id: 'topic_123', subscription: 'opt_in' },
+        key: 'future_1',
+        type: 'future_step',
+        config: { some_id: 'id_123', mode: 'once' },
       },
     ]);
   });

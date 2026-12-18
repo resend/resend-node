@@ -5,6 +5,7 @@ import type {
   AutomationStep,
   ContactUpdateStepConfig,
   SendEmailStepConfig,
+  TopicUpdateStepConfig,
   TriggerStepConfig,
   WaitForEventStepConfig,
 } from '../../automations/interfaces/automation-step.interface';
@@ -66,6 +67,11 @@ const ADD_TO_SEGMENT_FIELDS = {
   segmentId: 'segment_id',
 } as const satisfies Record<keyof AddToSegmentStepConfig, string>;
 
+const TOPIC_UPDATE_FIELDS = {
+  topicId: 'topic_id',
+  subscription: 'subscription',
+} as const satisfies Record<keyof TopicUpdateStepConfig, string>;
+
 function renameFields<T extends object>(
   config: T,
   fields: Record<keyof T, string>,
@@ -119,6 +125,12 @@ export function parseStepConfig(
       };
     case 'skip_repeats':
       return { key: step.key, type: step.type, config: step.config };
+    case 'topic_update':
+      return {
+        key: step.key,
+        type: step.type,
+        config: renameFields(step.config, TOPIC_UPDATE_FIELDS),
+      };
     default: {
       const { key, type, config } = step as AutomationStepApiOptions;
       return { key, type, config };
