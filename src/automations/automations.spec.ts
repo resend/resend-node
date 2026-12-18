@@ -655,5 +655,33 @@ describe('stop', () => {
         headers: expect.any(Headers),
       }),
     );
+    const [, init] = fetchMock.mock.calls[fetchMock.mock.calls.length - 1];
+    expect(init?.body).toBeUndefined();
+  });
+
+  it('drains an automation', async () => {
+    const id = '71cdfe68-cf79-473a-a9d7-21f91db6a526';
+    const response: StopAutomationResponseSuccess = {
+      object: 'automation',
+      id,
+      status: 'draining',
+    };
+
+    fetchMock.mockOnce(JSON.stringify(response), {
+      status: 200,
+      headers: {
+        'content-type': 'application/json',
+      },
+    });
+
+    const data = await resend.automations.stop(id, {
+      drain: true,
+      headers: { 'x-test-header': 'drain' },
+    });
+    expect(data.data).toEqual(response);
+
+    const [, init] = fetchMock.mock.calls[fetchMock.mock.calls.length - 1];
+    expect(init?.body).toBe(JSON.stringify({ drain: true }));
+    expect(new Headers(init?.headers).get('x-test-header')).toBe('drain');
   });
 });
