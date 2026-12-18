@@ -57,7 +57,7 @@ export type CreateBatchSuccessResponse<
         message: string;
       }[];
     }
-  : Record<string, never>);
+  : { errors?: never });
 
 export type CreateBatchResponse<Options extends CreateBatchRequestOptions> =
   Response<CreateBatchSuccessResponse<Options>>;
