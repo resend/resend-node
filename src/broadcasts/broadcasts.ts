@@ -3,6 +3,7 @@ import {
   buildPaginationQuery,
   buildPaginationUrl,
 } from '../common/utils/build-pagination-query';
+import { warnListWithoutLimit } from '../common/utils/warn-list-without-limit';
 import { render } from '../render';
 import type { Resend } from '../resend';
 import type {
@@ -102,6 +103,7 @@ export class Broadcasts {
     options: ListBroadcastsOptions = {},
     requestOptions: RequestOptions = {},
   ): Promise<ListBroadcastsResponse> {
+    warnListWithoutLimit('broadcasts', options);
     const url = buildPaginationUrl('/broadcasts', options);
 
     const data = await this.resend.get<ListBroadcastsResponseSuccess>(
