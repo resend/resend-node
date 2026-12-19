@@ -112,7 +112,10 @@ export class Resend {
       }
     }
 
-    this.baseUrl = options?.baseUrl ?? getDefaultBaseUrl();
+    this.baseUrl = (options?.baseUrl ?? getDefaultBaseUrl()).replace(
+      /([^:])\/+$/,
+      '$1',
+    );
     this.userAgent = options?.userAgent ?? getDefaultUserAgent();
     this.debug = isDebugEnabled();
 
