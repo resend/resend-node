@@ -486,7 +486,7 @@ describe('Resend', () => {
       const resend = new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop');
       const result = await resend.apiKeys.list();
 
-      expect(result.error).toEqual(error);
+      expect(result.error).toEqual({ ...error, statusCode: 422 });
       expect(consoleError).not.toHaveBeenCalled();
     });
 
@@ -507,7 +507,7 @@ describe('Resend', () => {
 
       expect(consoleError).toHaveBeenCalledWith('[Resend API Error]:', {
         status: 422,
-        error,
+        error: { ...error, statusCode: 422 },
         path: '/api-keys',
       });
     });
@@ -644,6 +644,38 @@ describe('Resend', () => {
       } finally {
         vi.unstubAllGlobals();
       }
+    });
+
+    it('falls back to the HTTP status when a JSON error body omits statusCode', async () => {
+      const resend = new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop');
+      mockErrorResponse(
+        { name: 'validation_error', message: 'Invalid `to` field.' },
+        { status: 422 },
+      );
+
+      const result = await resend.emails.get('id');
+
+      expect(result.error).toEqual({
+        name: 'validation_error',
+        message: 'Invalid `to` field.',
+        statusCode: 422,
+      });
+    });
+
+    it('preserves an explicit null statusCode in a JSON error body', async () => {
+      const resend = new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop');
+      fetchMock.mockOnce(
+        JSON.stringify({
+          name: 'validation_error',
+          message: 'Invalid `to` field.',
+          statusCode: null,
+        }),
+        { status: 422 },
+      );
+
+      const result = await resend.emails.get('id');
+
+      expect(result.error?.statusCode).toBeNull();
     });
 
     it('still logs a network failure', async () => {
