@@ -136,12 +136,14 @@ export class Contacts {
   ): Promise<GetContactResponse> {
     if (typeof options === 'string') {
       return this.resend.get<GetContactResponseSuccess>(
-        `/contacts/${options}`,
+        `/contacts/${encodeURIComponent(options)}`,
         requestOptions,
       );
     }
 
-    if (!options.id && !options.email) {
+    const identifier = options.email || options.id;
+
+    if (!identifier) {
       return {
         data: null,
         headers: null,
@@ -155,13 +157,13 @@ export class Contacts {
 
     if (!options.audienceId) {
       return this.resend.get<GetContactResponseSuccess>(
-        `/contacts/${options?.email ? options?.email : options?.id}`,
+        `/contacts/${encodeURIComponent(identifier)}`,
         requestOptions,
       );
     }
 
     return this.resend.get<GetContactResponseSuccess>(
-      `/audiences/${options.audienceId}/contacts/${options?.email ? options?.email : options?.id}`,
+      `/audiences/${options.audienceId}/contacts/${encodeURIComponent(identifier)}`,
       requestOptions,
     );
   }
@@ -170,7 +172,9 @@ export class Contacts {
     options: UpdateContactOptions,
     requestOptions: RequestOptions = {},
   ): Promise<UpdateContactResponse> {
-    if (!options.id && !options.email) {
+    const identifier = options.email || options.id;
+
+    if (!identifier) {
       return {
         data: null,
         headers: null,
@@ -184,7 +188,7 @@ export class Contacts {
 
     if (!options.audienceId) {
       const data = await this.resend.patch<UpdateContactResponseSuccess>(
-        `/contacts/${options?.email ? options?.email : options?.id}`,
+        `/contacts/${encodeURIComponent(identifier)}`,
         {
           unsubscribed: options.unsubscribed,
           first_name: options.firstName,
@@ -197,7 +201,7 @@ export class Contacts {
     }
 
     const data = await this.resend.patch<UpdateContactResponseSuccess>(
-      `/audiences/${options.audienceId}/contacts/${options?.email ? options?.email : options?.id}`,
+      `/audiences/${options.audienceId}/contacts/${encodeURIComponent(identifier)}`,
       {
         unsubscribed: options.unsubscribed,
         first_name: options.firstName,
@@ -215,13 +219,15 @@ export class Contacts {
   ): Promise<RemoveContactsResponse> {
     if (typeof payload === 'string') {
       return this.resend.delete<RemoveContactsResponseSuccess>(
-        `/contacts/${payload}`,
+        `/contacts/${encodeURIComponent(payload)}`,
         undefined,
         requestOptions,
       );
     }
 
-    if (!payload.id && !payload.email) {
+    const identifier = payload.email || payload.id;
+
+    if (!identifier) {
       return {
         data: null,
         headers: null,
@@ -235,16 +241,14 @@ export class Contacts {
 
     if (!payload.audienceId) {
       return this.resend.delete<RemoveContactsResponseSuccess>(
-        `/contacts/${payload?.email ? payload?.email : payload?.id}`,
+        `/contacts/${encodeURIComponent(identifier)}`,
         undefined,
         requestOptions,
       );
     }
 
     return this.resend.delete<RemoveContactsResponseSuccess>(
-      `/audiences/${payload.audienceId}/contacts/${
-        payload?.email ? payload?.email : payload?.id
-      }`,
+      `/audiences/${payload.audienceId}/contacts/${encodeURIComponent(identifier)}`,
       undefined,
       requestOptions,
     );

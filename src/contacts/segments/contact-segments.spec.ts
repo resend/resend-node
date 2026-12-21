@@ -304,4 +304,32 @@ describe('ContactSegments', () => {
 `);
     });
   });
+
+  describe('encodes the contact email in the path', () => {
+    const segmentId = 'c7e1e488-ae2c-4255-a40c-a4db3af7ed0b';
+
+    it.each([
+      ['a#b@example.com', 'a%23b%40example.com'],
+      [
+        'user%domain.com@gtempaccount.com',
+        'user%25domain.com%40gtempaccount.com',
+      ],
+    ])('list, add and remove %s', async (email, encoded) => {
+      mockSuccessResponse({}, {});
+      const resend = new Resend('re_123');
+
+      await resend.contacts.segments.list({ email });
+      await resend.contacts.segments.add({ email, segmentId });
+      await resend.contacts.segments.remove({ email, segmentId });
+
+      const urls = fetchMock.mock.calls.map(([url]) => String(url));
+      expect(urls[0]).toMatch(new RegExp(`/contacts/${encoded}/segments$`));
+      expect(urls[1]).toMatch(
+        new RegExp(`/contacts/${encoded}/segments/${segmentId}$`),
+      );
+      expect(urls[2]).toMatch(
+        new RegExp(`/contacts/${encoded}/segments/${segmentId}$`),
+      );
+    });
+  });
 });
