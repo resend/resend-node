@@ -855,7 +855,7 @@ describe('Contacts', () => {
         `);
 
         expect(fetchMock).toHaveBeenCalledWith(
-          'https://api.resend.com/contacts/team@resend.com',
+          'https://api.resend.com/contacts/team%40resend.com',
           expect.objectContaining({
             method: 'GET',
             headers: expect.any(Headers),
@@ -1043,6 +1043,74 @@ describe('Contacts', () => {
           },
         }
       `);
+    });
+  });
+
+  describe('encodes the contact email in the path', () => {
+    const audienceId = '3d4a472d-bc6d-4dd2-aa9d-d3d50ce87223';
+
+    it.each([
+      ['a#b@example.com', 'a%23b%40example.com'],
+      [
+        'user%domain.com@gtempaccount.com',
+        'user%25domain.com%40gtempaccount.com',
+      ],
+    ])('get %s', async (email, encoded) => {
+      mockSuccessResponse({}, {});
+      const resend = new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop');
+
+      await resend.contacts.get(email);
+      await resend.contacts.get({ email });
+      await resend.contacts.get({ email, audienceId });
+
+      const urls = fetchMock.mock.calls.map(([url]) => String(url));
+      expect(urls[0]).toBe(`https://api.resend.com/contacts/${encoded}`);
+      expect(urls[1]).toBe(`https://api.resend.com/contacts/${encoded}`);
+      expect(urls[2]).toBe(
+        `https://api.resend.com/audiences/${audienceId}/contacts/${encoded}`,
+      );
+    });
+
+    it.each([
+      ['a#b@example.com', 'a%23b%40example.com'],
+      [
+        'user%domain.com@gtempaccount.com',
+        'user%25domain.com%40gtempaccount.com',
+      ],
+    ])('update %s', async (email, encoded) => {
+      mockSuccessResponse({}, {});
+      const resend = new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop');
+
+      await resend.contacts.update({ email, unsubscribed: true });
+      await resend.contacts.update({ email, audienceId, unsubscribed: true });
+
+      const urls = fetchMock.mock.calls.map(([url]) => String(url));
+      expect(urls[0]).toBe(`https://api.resend.com/contacts/${encoded}`);
+      expect(urls[1]).toBe(
+        `https://api.resend.com/audiences/${audienceId}/contacts/${encoded}`,
+      );
+    });
+
+    it.each([
+      ['a#b@example.com', 'a%23b%40example.com'],
+      [
+        'user%domain.com@gtempaccount.com',
+        'user%25domain.com%40gtempaccount.com',
+      ],
+    ])('remove %s', async (email, encoded) => {
+      mockSuccessResponse({}, {});
+      const resend = new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop');
+
+      await resend.contacts.remove(email);
+      await resend.contacts.remove({ email });
+      await resend.contacts.remove({ email, audienceId });
+
+      const urls = fetchMock.mock.calls.map(([url]) => String(url));
+      expect(urls[0]).toBe(`https://api.resend.com/contacts/${encoded}`);
+      expect(urls[1]).toBe(`https://api.resend.com/contacts/${encoded}`);
+      expect(urls[2]).toBe(
+        `https://api.resend.com/audiences/${audienceId}/contacts/${encoded}`,
+      );
     });
   });
 });

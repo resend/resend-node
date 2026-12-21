@@ -20,7 +20,9 @@ export class ContactTopics {
     payload: UpdateContactTopicsOptions,
     requestOptions: UpdateContactTopicsRequestOptions = {},
   ): Promise<UpdateContactTopicsResponse> {
-    if (!payload.id && !payload.email) {
+    const identifier = payload.email || payload.id;
+
+    if (!identifier) {
       return {
         data: null,
         headers: null,
@@ -32,9 +34,8 @@ export class ContactTopics {
       };
     }
 
-    const identifier = payload.email ? payload.email : payload.id;
     return this.resend.patch<UpdateContactTopicsResponseSuccess>(
-      `/contacts/${identifier}/topics`,
+      `/contacts/${encodeURIComponent(identifier)}/topics`,
       payload.topics,
       requestOptions,
     );
@@ -44,7 +45,9 @@ export class ContactTopics {
     options: ListContactTopicsOptions,
     requestOptions: ListContactTopicsRequestOptions = {},
   ): Promise<ListContactTopicsResponse> {
-    if (!options.id && !options.email) {
+    const identifier = options.email || options.id;
+
+    if (!identifier) {
       return {
         data: null,
         headers: null,
@@ -56,8 +59,10 @@ export class ContactTopics {
       };
     }
 
-    const identifier = options.email ? options.email : options.id;
-    const url = buildPaginationUrl(`/contacts/${identifier}/topics`, options);
+    const url = buildPaginationUrl(
+      `/contacts/${encodeURIComponent(identifier)}/topics`,
+      options,
+    );
 
     return this.resend.get<ListContactTopicsResponseSuccess>(
       url,

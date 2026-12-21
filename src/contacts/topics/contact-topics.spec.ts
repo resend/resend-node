@@ -301,4 +301,24 @@ describe('ContactTopics', () => {
 `);
     });
   });
+
+  describe('encodes the contact email in the path', () => {
+    it.each([
+      ['a#b@example.com', 'a%23b%40example.com'],
+      [
+        'user%domain.com@gtempaccount.com',
+        'user%25domain.com%40gtempaccount.com',
+      ],
+    ])('update and list %s', async (email, encoded) => {
+      mockSuccessResponse({}, {});
+      const resend = new Resend('re_123');
+
+      await resend.contacts.topics.update({ email, topics: [] });
+      await resend.contacts.topics.list({ email });
+
+      const urls = fetchMock.mock.calls.map(([url]) => String(url));
+      expect(urls[0]).toBe(`https://api.resend.com/contacts/${encoded}/topics`);
+      expect(urls[1]).toBe(`https://api.resend.com/contacts/${encoded}/topics`);
+    });
+  });
 });

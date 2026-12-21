@@ -24,7 +24,9 @@ export class ContactSegments {
     options: ListContactSegmentsOptions,
     requestOptions: RequestOptions = {},
   ): Promise<ListContactSegmentsResponse> {
-    if (!options.contactId && !options.email) {
+    const identifier = options.email || options.contactId;
+
+    if (!identifier) {
       return {
         data: null,
         headers: null,
@@ -36,8 +38,10 @@ export class ContactSegments {
       };
     }
 
-    const identifier = options.email ? options.email : options.contactId;
-    const url = buildPaginationUrl(`/contacts/${identifier}/segments`, options);
+    const url = buildPaginationUrl(
+      `/contacts/${encodeURIComponent(identifier)}/segments`,
+      options,
+    );
 
     const data = await this.resend.get<ListContactSegmentsResponseSuccess>(
       url,
@@ -50,7 +54,9 @@ export class ContactSegments {
     options: AddContactSegmentOptions,
     requestOptions: RequestOptions = {},
   ): Promise<AddContactSegmentResponse> {
-    if (!options.contactId && !options.email) {
+    const identifier = options.email || options.contactId;
+
+    if (!identifier) {
       return {
         data: null,
         headers: null,
@@ -62,9 +68,8 @@ export class ContactSegments {
       };
     }
 
-    const identifier = options.email ? options.email : options.contactId;
     return this.resend.post<AddContactSegmentResponseSuccess>(
-      `/contacts/${identifier}/segments/${options.segmentId}`,
+      `/contacts/${encodeURIComponent(identifier)}/segments/${options.segmentId}`,
       undefined,
       requestOptions,
     );
@@ -74,7 +79,9 @@ export class ContactSegments {
     options: RemoveContactSegmentOptions,
     requestOptions: RequestOptions = {},
   ): Promise<RemoveContactSegmentResponse> {
-    if (!options.contactId && !options.email) {
+    const identifier = options.email || options.contactId;
+
+    if (!identifier) {
       return {
         data: null,
         headers: null,
@@ -86,9 +93,8 @@ export class ContactSegments {
       };
     }
 
-    const identifier = options.email ? options.email : options.contactId;
     return this.resend.delete<RemoveContactSegmentResponseSuccess>(
-      `/contacts/${identifier}/segments/${options.segmentId}`,
+      `/contacts/${encodeURIComponent(identifier)}/segments/${options.segmentId}`,
       undefined,
       requestOptions,
     );
