@@ -323,12 +323,14 @@ describe('ContactSegments', () => {
       await resend.contacts.segments.remove({ email, segmentId });
 
       const urls = fetchMock.mock.calls.map(([url]) => String(url));
-      expect(urls[0]).toMatch(new RegExp(`/contacts/${encoded}/segments$`));
-      expect(urls[1]).toMatch(
-        new RegExp(`/contacts/${encoded}/segments/${segmentId}$`),
+      expect(urls[0]).toBe(
+        `https://api.resend.com/contacts/${encoded}/segments`,
       );
-      expect(urls[2]).toMatch(
-        new RegExp(`/contacts/${encoded}/segments/${segmentId}$`),
+      expect(urls[1]).toBe(
+        `https://api.resend.com/contacts/${encoded}/segments/${segmentId}`,
+      );
+      expect(urls[2]).toBe(
+        `https://api.resend.com/contacts/${encoded}/segments/${segmentId}`,
       );
     });
   });

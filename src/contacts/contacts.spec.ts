@@ -1064,10 +1064,10 @@ describe('Contacts', () => {
       await resend.contacts.get({ email, audienceId });
 
       const urls = fetchMock.mock.calls.map(([url]) => String(url));
-      expect(urls[0]).toMatch(new RegExp(`/contacts/${encoded}$`));
-      expect(urls[1]).toMatch(new RegExp(`/contacts/${encoded}$`));
-      expect(urls[2]).toMatch(
-        new RegExp(`/audiences/${audienceId}/contacts/${encoded}$`),
+      expect(urls[0]).toBe(`https://api.resend.com/contacts/${encoded}`);
+      expect(urls[1]).toBe(`https://api.resend.com/contacts/${encoded}`);
+      expect(urls[2]).toBe(
+        `https://api.resend.com/audiences/${audienceId}/contacts/${encoded}`,
       );
     });
 
@@ -1085,9 +1085,9 @@ describe('Contacts', () => {
       await resend.contacts.update({ email, audienceId, unsubscribed: true });
 
       const urls = fetchMock.mock.calls.map(([url]) => String(url));
-      expect(urls[0]).toMatch(new RegExp(`/contacts/${encoded}$`));
-      expect(urls[1]).toMatch(
-        new RegExp(`/audiences/${audienceId}/contacts/${encoded}$`),
+      expect(urls[0]).toBe(`https://api.resend.com/contacts/${encoded}`);
+      expect(urls[1]).toBe(
+        `https://api.resend.com/audiences/${audienceId}/contacts/${encoded}`,
       );
     });
 
@@ -1106,10 +1106,10 @@ describe('Contacts', () => {
       await resend.contacts.remove({ email, audienceId });
 
       const urls = fetchMock.mock.calls.map(([url]) => String(url));
-      expect(urls[0]).toMatch(new RegExp(`/contacts/${encoded}$`));
-      expect(urls[1]).toMatch(new RegExp(`/contacts/${encoded}$`));
-      expect(urls[2]).toMatch(
-        new RegExp(`/audiences/${audienceId}/contacts/${encoded}$`),
+      expect(urls[0]).toBe(`https://api.resend.com/contacts/${encoded}`);
+      expect(urls[1]).toBe(`https://api.resend.com/contacts/${encoded}`);
+      expect(urls[2]).toBe(
+        `https://api.resend.com/audiences/${audienceId}/contacts/${encoded}`,
       );
     });
   });
