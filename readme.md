@@ -42,11 +42,11 @@ Send email with:
 
 ## Setup
 
-First, you need to get an API key, which is available in the [Resend Dashboard](https://resend.com/api-keys).
+[Create an API key](https://resend.com/api-keys) and set `RESEND_API_KEY` in your server's environment before starting your app. Keep the key out of source code.
 
 ```js
 import { Resend } from 'resend';
-const resend = new Resend('re_xxxx...xxxxxx');
+const resend = new Resend(process.env.RESEND_API_KEY);
 ```
 
 ## Usage
