@@ -138,8 +138,6 @@ describe('SecurityChecks', () => {
   });
 
   describe('findings.list', () => {
-    const securityCheckId = 'api_keys.recently_used';
-
     it('lists the findings of a security check', async () => {
       const response: ListSecurityCheckFindingsResponseSuccess = {
         object: 'list',
@@ -150,6 +148,35 @@ describe('SecurityChecks', () => {
             id: 'dacf4072-4119-4d88-932f-6202748ac7c8',
             name: 'ci-deploy',
           },
+        ],
+      };
+      mockSuccessResponse(response);
+
+      const resend = new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop');
+
+      await expect(
+        resend.securityChecks.findings.list({
+          securityCheckId: 'api_keys.recently_used',
+        }),
+      ).resolves.toEqual({
+        data: response,
+        error: null,
+        headers: { 'content-type': 'application/json' },
+      });
+      expect(fetchMock).toHaveBeenCalledWith(
+        'https://api.resend.com/security-checks/api_keys.recently_used/findings',
+        expect.objectContaining({
+          method: 'GET',
+          headers: expect.any(Headers),
+        }),
+      );
+    });
+
+    it('lists outdated SDK versions, with or without their details', async () => {
+      const response: ListSecurityCheckFindingsResponseSuccess = {
+        object: 'list',
+        has_more: false,
+        data: [
           {
             object: 'sdk_version',
             id: 'resend-node@5.1.0',
@@ -173,19 +200,10 @@ describe('SecurityChecks', () => {
       const resend = new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop');
 
       await expect(
-        resend.securityChecks.findings.list({ securityCheckId }),
-      ).resolves.toEqual({
-        data: response,
-        error: null,
-        headers: { 'content-type': 'application/json' },
-      });
-      expect(fetchMock).toHaveBeenCalledWith(
-        'https://api.resend.com/security-checks/api_keys.recently_used/findings',
-        expect.objectContaining({
-          method: 'GET',
-          headers: expect.any(Headers),
+        resend.securityChecks.findings.list({
+          securityCheckId: 'sdks.up_to_date',
         }),
-      );
+      ).resolves.toMatchObject({ data: response, error: null });
     });
 
     it('returns the error for a check about members', async () => {
