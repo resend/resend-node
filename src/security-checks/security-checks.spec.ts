@@ -9,6 +9,7 @@ import {
 } from '../test-utils/mock-fetch';
 import type {
   GetSecurityCheckResponseSuccess,
+  ListSecurityCheckFindingsResponseSuccess,
   ListSecurityChecksResponseSuccess,
   RecheckSecurityChecksResponseSuccess,
 } from './interfaces';
@@ -19,46 +20,30 @@ fetchMocker.enableMocks();
 const apiKeysCheck: GetSecurityCheckResponseSuccess = {
   object: 'security_check',
   id: 'api_keys.recently_used',
-  severity: 'medium',
+  severity: 'low',
   status: 'failed',
-  title: '1 API key unused for 30 days',
-  description: 'API keys that nobody uses are a risk if they leak.',
-  criteria: 'Every API key was used in the last 30 days.',
+  name: 'API key usage',
+  description:
+    "Nobody used these keys in the last 30 days. Delete the ones you don't need.",
+  criteria: 'API keys should have been used in the last 30 days.',
   dashboard_url: 'https://resend.com/api-keys',
-  evaluated_at: '2026-12-10T12:00:00.000Z',
-  status_changed_at: '2026-12-09T12:00:00.000Z',
+  updated_at: '2026-12-10 03:00:00+00',
+  status_changed_at: '2026-12-03 03:00:00+00',
   finding_count: 1,
-  findings: [
-    {
-      object: 'api_key',
-      id: 'dacf4072-4119-4d88-932f-6202748ac7c8',
-      name: 'Production',
-    },
-  ],
 };
 
 const sdkVersionsCheck: GetSecurityCheckResponseSuccess = {
   object: 'security_check',
   id: 'sdks.up_to_date',
-  severity: 'low',
-  status: 'failed',
-  title: '1 outdated SDK version',
-  description: 'Old SDK versions miss security fixes.',
-  criteria: 'Every SDK that calls the API is on a supported version.',
+  severity: 'medium',
+  status: 'unknown',
+  name: 'Resend client versions',
+  description: "This check hasn't run yet.",
+  criteria: 'Fewer than 20% of requests should come from outdated clients.',
   dashboard_url: null,
-  evaluated_at: '2026-12-10T12:00:00.000Z',
+  updated_at: null,
   status_changed_at: null,
-  finding_count: 1,
-  findings: [
-    {
-      object: 'sdk_version',
-      id: 'resend-node@4.0.0',
-      name: 'resend-node 4.0.0',
-      latest_version: '6.43.2',
-      api_key_names: ['Production'],
-      caller_count: 1,
-    },
-  ],
+  finding_count: 0,
 };
 
 describe('SecurityChecks', () => {
@@ -152,6 +137,98 @@ describe('SecurityChecks', () => {
     });
   });
 
+  describe('findings.list', () => {
+    it('lists the findings of a security check', async () => {
+      const response: ListSecurityCheckFindingsResponseSuccess = {
+        object: 'list',
+        has_more: false,
+        data: [
+          {
+            object: 'api_key',
+            id: 'dacf4072-4119-4d88-932f-6202748ac7c8',
+            name: 'ci-deploy',
+          },
+        ],
+      };
+      mockSuccessResponse(response);
+
+      const resend = new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop');
+
+      await expect(
+        resend.securityChecks.findings.list({
+          securityCheckId: 'api_keys.recently_used',
+        }),
+      ).resolves.toEqual({
+        data: response,
+        error: null,
+        headers: { 'content-type': 'application/json' },
+      });
+      expect(fetchMock).toHaveBeenCalledWith(
+        'https://api.resend.com/security-checks/api_keys.recently_used/findings',
+        expect.objectContaining({
+          method: 'GET',
+          headers: expect.any(Headers),
+        }),
+      );
+    });
+
+    it('lists outdated SDK versions, with or without their details', async () => {
+      const response: ListSecurityCheckFindingsResponseSuccess = {
+        object: 'list',
+        has_more: false,
+        data: [
+          {
+            object: 'sdk_version',
+            id: 'resend-node@5.1.0',
+            name: 'Node.js SDK 5.1.0',
+            latest_version: '6.48.0',
+            api_key_names: ['billing-worker'],
+            caller_count: 1,
+          },
+          {
+            object: 'sdk_version',
+            id: 'resend-node@3.2.0',
+            name: 'Node.js SDK 3.2.0',
+            latest_version: null,
+            api_key_names: null,
+            caller_count: null,
+          },
+        ],
+      };
+      mockSuccessResponse(response);
+
+      const resend = new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop');
+
+      await expect(
+        resend.securityChecks.findings.list({
+          securityCheckId: 'sdks.up_to_date',
+        }),
+      ).resolves.toMatchObject({ data: response, error: null });
+    });
+
+    it('returns the error for a check about members', async () => {
+      const error: ErrorResponse = {
+        name: 'validation_error',
+        message:
+          "Member findings aren't available through the API. View them in the dashboard, at the check's dashboard_url.",
+        statusCode: 403,
+      };
+      mockErrorResponse(error, { status: 403 });
+
+      const resend = new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop');
+
+      await expect(
+        resend.securityChecks.findings.list({
+          securityCheckId: 'members.mfa_enabled',
+        }),
+      ).resolves.toEqual({
+        data: null,
+        error,
+        headers: { 'content-type': 'application/json' },
+      });
+    });
+  });
+
   describe('recheck', () => {
     it('asks for a new run of the security checks', async () => {
       const response: RecheckSecurityChecksResponseSuccess = {
@@ -179,7 +256,7 @@ describe('SecurityChecks', () => {
       const error: ErrorResponse = {
         name: 'rate_limit_exceeded',
         message:
-          'Too many rechecks. You can recheck 10 times an hour and 30 times a day.',
+          'Too many rechecks. You can recheck 10 times an hour and 50 times a day.',
         statusCode: 429,
       };
       mockErrorResponse(error, { status: 429 });

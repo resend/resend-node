@@ -34,12 +34,11 @@ export interface SecurityCheck {
   id: SecurityCheckId;
   severity: 'high' | 'medium' | 'low';
   status: 'passed' | 'failed' | 'unknown';
-  title: string;
+  name: string;
   description: string;
   criteria: string;
   dashboard_url: string | null;
-  evaluated_at: string | null;
+  updated_at: string | null;
   status_changed_at: string | null;
   finding_count: number;
-  findings: SecurityCheckFinding[];
 }

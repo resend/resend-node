@@ -3,6 +3,11 @@ export type {
   GetSecurityCheckResponseSuccess,
 } from './get-security-check.interface';
 export type {
+  ListSecurityCheckFindingsOptions,
+  ListSecurityCheckFindingsResponse,
+  ListSecurityCheckFindingsResponseSuccess,
+} from './list-security-check-findings.interface';
+export type {
   ListSecurityChecksResponse,
   ListSecurityChecksResponseSuccess,
 } from './list-security-checks.interface';
