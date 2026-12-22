@@ -17,7 +17,7 @@ export class Findings {
 
     const data =
       await this.resend.get<ListSecurityCheckFindingsResponseSuccess>(
-        `/security-checks/${securityCheckId}/findings`,
+        `/security-checks/${encodeURIComponent(securityCheckId)}/findings`,
         requestOptions,
       );
     return data;

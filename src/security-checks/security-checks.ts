@@ -33,7 +33,7 @@ export class SecurityChecks {
     requestOptions: RequestOptions = {},
   ): Promise<GetSecurityCheckResponse> {
     const data = await this.resend.get<GetSecurityCheckResponseSuccess>(
-      `/security-checks/${id}`,
+      `/security-checks/${encodeURIComponent(id)}`,
       requestOptions,
     );
     return data;

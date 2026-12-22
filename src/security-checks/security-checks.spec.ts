@@ -229,6 +229,21 @@ describe('SecurityChecks', () => {
     });
   });
 
+  it('encodes the security check id in the path', async () => {
+    mockSuccessResponse({});
+
+    const resend = new Resend('[REDACTED:resend-api-key]');
+
+    await resend.securityChecks.get('a/b?c#d');
+    await resend.securityChecks.findings.list({ securityCheckId: 'a/b?c#d' });
+
+    const urls = fetchMock.mock.calls.map(([url]) => String(url));
+    expect(urls).toEqual([
+      'https://api.resend.com/security-checks/a%2Fb%3Fc%23d',
+      'https://api.resend.com/security-checks/a%2Fb%3Fc%23d/findings',
+    ]);
+  });
+
   describe('recheck', () => {
     it('asks for a new run of the security checks', async () => {
       const response: RecheckSecurityChecksResponseSuccess = {
