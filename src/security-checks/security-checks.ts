@@ -1,5 +1,6 @@
 import type { RequestOptions } from '../common/interfaces/request-options.interface';
 import type { Resend } from '../resend';
+import { Findings } from './findings/findings';
 import type {
   GetSecurityCheckResponse,
   GetSecurityCheckResponseSuccess,
@@ -11,7 +12,11 @@ import type {
 } from './interfaces';
 
 export class SecurityChecks {
-  constructor(private readonly resend: Resend) {}
+  readonly findings: Findings;
+
+  constructor(private readonly resend: Resend) {
+    this.findings = new Findings(resend);
+  }
 
   async list(
     requestOptions: RequestOptions = {},

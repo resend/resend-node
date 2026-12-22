@@ -237,6 +237,8 @@ const calls: Record<string, Call> = {
   'securityChecks.get': (o) => resend.securityChecks.get('id', o),
   'securityChecks.list': (o) => resend.securityChecks.list(o),
   'securityChecks.recheck': (o) => resend.securityChecks.recheck(o),
+  'securityChecks.findings.list': (o) =>
+    resend.securityChecks.findings.list({ securityCheckId: 'id' }, o),
 
   'segments.create': (o) => resend.segments.create({ name: 'segment' }, o),
   'segments.list': (o) => resend.segments.list({}, o),
