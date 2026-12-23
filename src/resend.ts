@@ -108,7 +108,7 @@ export class Resend {
 
         if (!this.key) {
           throw new Error(
-            'Missing API key. Pass it to the constructor `new Resend("re_123")`',
+            "Missing API key. Set RESEND_API_KEY in your server's environment before starting your app.",
           );
         }
       }

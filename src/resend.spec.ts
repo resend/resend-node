@@ -157,6 +157,24 @@ describe('Resend', () => {
       expect(() => new Resend()).toThrow('Missing API key');
     });
 
+    it('tells the user to set RESEND_API_KEY when no key is found', () => {
+      vi.stubEnv('RESEND_API_KEY', undefined);
+
+      expect(() => new Resend()).toThrow(
+        "Missing API key. Set RESEND_API_KEY in your server's environment before starting your app.",
+      );
+    });
+
+    it('accepts process.env.RESEND_API_KEY passed to the constructor', async () => {
+      vi.stubEnv('RESEND_API_KEY', 're_env_key');
+      const resend = new Resend(process.env.RESEND_API_KEY);
+      mockSuccessResponse({}, { headers: {} });
+
+      await resend.apiKeys.list();
+
+      expect(authorizationHeaders()).toEqual(['Bearer re_env_key']);
+    });
+
     it('calls a key function on every request and not before', async () => {
       const keyFunction = vi
         .fn<() => string>()
