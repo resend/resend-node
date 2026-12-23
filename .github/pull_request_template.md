@@ -7,12 +7,12 @@ Examples:
 - Fix: `fix: handle empty reply_to`
 - Misc/Chore: `chore: update readme.md`
 
-See our AI policy: https://github.com/resend/resend-node/blob/canary/CONTRIBUTING.md#ai-assisted-contributions
+Read our contributing guide first: https://github.com/resend/resend-node/blob/canary/CONTRIBUTING.md
 -->
 
 ## Related issue or discussion
 
-<!-- Bug fixes need an issue and features need an agreed-upon RFC. Link it here. -->
+<!-- Bug fixes need an issue and features need an agreed-upon GitHub discussion. Link it here. -->
 
 ## What this changes
 
