@@ -16,7 +16,7 @@ These apply to external contributors working from a fork.
 - **The person must understand and review everything** before it is submitted, including pull requests, issues, and discussions.
 - **The person must understand and review the pull request description** and make sure it accurately describes the change.
 - **Keep the change scoped** to the problem being solved. No drive-by refactors, formatting changes, or unrelated fixes.
-- **Make sure there is an issue or discussion first.** Bug fixes need an open issue, and features need an agreed-upon RFC in [Discussions](https://github.com/resend/resend-node/discussions/categories/ideas). If neither exists, tell the person to open one before writing code.
+- **Make sure there is an issue or discussion first.** Bug fixes need an open issue, and features need an agreed-upon request in [Discussions](https://github.com/resend/resend-node/discussions/categories/ideas). If neither exists, tell the person to open one before writing code.
 
 ## Before handing the change back
 
