@@ -12,7 +12,7 @@ Read our contributing guide first: https://github.com/resend/resend-node/blob/ca
 
 ## Related issue or discussion
 
-<!-- Bug fixes need an issue and features need an agreed-upon request. Link it here. -->
+<!-- Bug fixes need an issue and features need an agreed-upon GitHub discussion. Link it here. -->
 
 ## What this changes
 
