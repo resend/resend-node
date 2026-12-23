@@ -281,6 +281,135 @@ describe('parseAutomationToApiOptions', () => {
     ]);
   });
 
+  it('keeps snake_case config fields', () => {
+    const steps = [
+      {
+        key: 'trigger_1',
+        type: 'trigger',
+        config: { event_name: 'user.signed_up' },
+      },
+      {
+        key: 'send_1',
+        type: 'send_email',
+        config: {
+          template: { id: 'tmpl_123' },
+          reply_to: 'support@example.com',
+          topic_id: 'topic_123',
+        },
+      },
+      {
+        key: 'wait_1',
+        type: 'wait_for_event',
+        config: {
+          event_name: 'user.confirmed',
+          filter_rule: {
+            type: 'rule',
+            field: 'status',
+            operator: 'eq',
+            value: 'confirmed',
+          },
+        },
+      },
+      {
+        key: 'update_1',
+        type: 'contact_update',
+        config: { first_name: 'Jane', last_name: null },
+      },
+      {
+        key: 'segment_1',
+        type: 'add_to_segment',
+        config: { segment_id: 'seg_123' },
+      },
+      {
+        key: 'topic_1',
+        type: 'topic_update',
+        config: { topic_id: 'topic_123', subscription: 'opt_in' },
+      },
+    ];
+
+    const apiOptions = parseAutomationToApiOptions({
+      name: 'Snake Case Automation',
+      steps: steps as unknown as AutomationStep[],
+      connections: [],
+    });
+
+    expect(apiOptions.steps).toEqual(steps);
+  });
+
+  it('prefers the camelCase field when both casings are set', () => {
+    const step = {
+      key: 'send_1',
+      type: 'send_email',
+      config: {
+        template: { id: 'tmpl_123' },
+        topicId: 'topic_camel',
+        topic_id: 'topic_snake',
+      },
+    } as unknown as AutomationStep;
+
+    const apiOptions = parseAutomationToApiOptions({
+      name: 'Topic Automation',
+      steps: [step],
+      connections: [],
+    });
+
+    expect(apiOptions.steps).toStrictEqual([
+      {
+        key: 'send_1',
+        type: 'send_email',
+        config: {
+          template: { id: 'tmpl_123' },
+          topic_id: 'topic_camel',
+        },
+      },
+    ]);
+  });
+
+  it('keeps the snake_case field when the camelCase one is undefined', () => {
+    const step = {
+      key: 'send_1',
+      type: 'send_email',
+      config: {
+        template: { id: 'tmpl_123' },
+        topicId: undefined,
+        topic_id: 'topic_snake',
+      },
+    } as unknown as AutomationStep;
+
+    const apiOptions = parseAutomationToApiOptions({
+      name: 'Topic Automation',
+      steps: [step],
+      connections: [],
+    });
+
+    expect(apiOptions.steps).toStrictEqual([
+      {
+        key: 'send_1',
+        type: 'send_email',
+        config: {
+          template: { id: 'tmpl_123' },
+          topic_id: 'topic_snake',
+        },
+      },
+    ]);
+  });
+
+  it('forwards unrecognized config fields', () => {
+    const step = {
+      key: 'topic_1',
+      type: 'topic_update',
+      config: { topicID: 'topic_123', subscription: 'opt_in' },
+    };
+
+    const apiOptions = parseAutomationToApiOptions({
+      name: 'Topic Update Automation',
+      steps: [step as unknown as AutomationStep],
+      connections: [],
+    });
+
+    expect(apiOptions.steps).toStrictEqual([step]);
+  });
+
   it('passes steps with an unknown type through unchanged', () => {
     const unknownStep = {
       key: 'future_1',

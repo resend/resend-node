@@ -76,9 +76,18 @@ function renameFields<T extends object>(
   config: T,
   fields: Record<keyof T, string>,
 ): Record<string, unknown> {
-  const result: Record<string, unknown> = {};
-  for (const sdkField of Object.keys(fields) as (keyof T)[]) {
-    result[fields[sdkField]] = config[sdkField];
+  const result: Record<string, unknown> = Object.fromEntries(
+    Object.entries(config),
+  );
+  for (const sdkField of Object.keys(fields) as (keyof T & string)[]) {
+    const apiField = fields[sdkField];
+    if (apiField === sdkField) {
+      continue;
+    }
+    delete result[sdkField];
+    if (config[sdkField] !== undefined) {
+      result[apiField] = config[sdkField];
+    }
   }
   return result;
 }
