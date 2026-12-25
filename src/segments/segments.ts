@@ -1,5 +1,6 @@
 import type { RequestOptions } from '../common/interfaces/request-options.interface';
 import { buildPaginationUrl } from '../common/utils/build-pagination-query';
+import { warnListWithoutLimit } from '../common/utils/warn-list-without-limit';
 import type { Resend } from '../resend';
 import type {
   CreateSegmentOptions,
@@ -45,6 +46,7 @@ export class Segments {
     options: ListSegmentsOptions = {},
     requestOptions: RequestOptions = {},
   ): Promise<ListSegmentsResponse> {
+    warnListWithoutLimit('segments', options);
     const url = buildPaginationUrl('/segments', options);
 
     const data = await this.resend.get<ListSegmentsResponseSuccess>(
