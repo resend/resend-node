@@ -470,6 +470,31 @@ describe('Resend', () => {
       expect(url).toBe(`${customBaseUrl}/api-keys`);
     });
 
+    it.each([
+      'https://custom.api.resend.com/',
+      'https://custom.api.resend.com//',
+    ])('does not produce a double slash for baseUrl %s', async (baseUrl) => {
+      const resend = new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop', {
+        baseUrl,
+      });
+
+      mockSuccessResponse({ id: 'key-123' }, { headers: {} });
+
+      await resend.apiKeys.list();
+
+      const [url] = fetchMock.mock.calls[0];
+      expect(url).toBe('https://custom.api.resend.com/api-keys');
+      expect(resend.baseUrl).toBe('https://custom.api.resend.com');
+    });
+
+    it('keeps a path prefix when stripping trailing slashes from baseUrl', () => {
+      const resend = new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop', {
+        baseUrl: 'https://example.com/resend/',
+      });
+
+      expect(resend.baseUrl).toBe('https://example.com/resend');
+    });
+
     it('sends custom User-Agent in request headers', async () => {
       const customUserAgent = 'my-integration/3.0';
       const resend = new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop', {
