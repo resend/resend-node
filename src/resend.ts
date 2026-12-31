@@ -99,11 +99,11 @@ export class Resend {
     if (typeof key === 'function') {
       this.keyFunction = key;
     } else {
-      this.key = key;
+      this.key = key?.trim();
 
       if (!this.key) {
         if (typeof process !== 'undefined' && process.env) {
-          this.key = process.env.RESEND_API_KEY;
+          this.key = process.env.RESEND_API_KEY?.trim();
         }
 
         if (!this.key) {

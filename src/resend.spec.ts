@@ -216,6 +216,50 @@ describe('Resend', () => {
       expect(authorizationHeaders()).toEqual(['Bearer padded_token']);
     });
 
+    it('trims whitespace around a string key', async () => {
+      const resend = new Resend(' \tre_padded_key \n');
+      mockSuccessResponse({}, { headers: {} });
+
+      await resend.apiKeys.list();
+
+      expect(resend.key).toBe('re_padded_key');
+      expect(authorizationHeaders()).toEqual(['Bearer re_padded_key']);
+    });
+
+    it('trims whitespace around RESEND_API_KEY', async () => {
+      vi.stubEnv('RESEND_API_KEY', ' \tre_env_key \n');
+      const resend = new Resend();
+      mockSuccessResponse({}, { headers: {} });
+
+      await resend.apiKeys.list();
+
+      expect(resend.key).toBe('re_env_key');
+      expect(authorizationHeaders()).toEqual(['Bearer re_env_key']);
+    });
+
+    it('falls back to RESEND_API_KEY for a whitespace-only string key', async () => {
+      vi.stubEnv('RESEND_API_KEY', 're_env_key');
+      const resend = new Resend('   ');
+      mockSuccessResponse({}, { headers: {} });
+
+      await resend.apiKeys.list();
+
+      expect(resend.key).toBe('re_env_key');
+      expect(authorizationHeaders()).toEqual(['Bearer re_env_key']);
+    });
+
+    it('throws for a whitespace-only string key with no env key', () => {
+      vi.stubEnv('RESEND_API_KEY', undefined);
+
+      expect(() => new Resend(' \t\n ')).toThrow('Missing API key');
+    });
+
+    it('throws when RESEND_API_KEY is whitespace only', () => {
+      vi.stubEnv('RESEND_API_KEY', '   ');
+
+      expect(() => new Resend()).toThrow('Missing API key');
+    });
+
     it('keeps the other request headers with a key function', async () => {
       const resend = new Resend(() => 'header_token', {
         userAgent: 'my-app/1.0',
