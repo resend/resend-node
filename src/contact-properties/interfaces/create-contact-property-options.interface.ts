@@ -12,15 +12,24 @@ type NumberBaseContactPropertyOptions = {
   fallbackValue?: number | null;
 };
 
+type BooleanBaseContactPropertyOptions = {
+  type: 'boolean';
+  fallbackValue?: boolean | null;
+};
+
 export type CreateContactPropertyOptions = {
   key: string;
-} & (StringBaseContactPropertyOptions | NumberBaseContactPropertyOptions);
+} & (
+  | StringBaseContactPropertyOptions
+  | NumberBaseContactPropertyOptions
+  | BooleanBaseContactPropertyOptions
+);
 
 // API options
 export interface CreateContactPropertyApiOptions {
   key: string;
-  type: 'string' | 'number';
-  fallback_value?: string | number | null;
+  type: 'string' | 'number' | 'boolean';
+  fallback_value?: string | number | boolean | null;
 }
 
 export type CreateContactPropertyResponseSuccess = Pick<
