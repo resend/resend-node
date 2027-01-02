@@ -13,7 +13,13 @@ export type ListReceivingEmailsOptions = PaginationOptions & {
 
 export type ListReceivingEmail = Omit<
   GetReceivingEmailResponseSuccess,
-  'html' | 'text' | 'headers' | 'raw' | 'object'
+  | 'html'
+  | 'html_format'
+  | 'text'
+  | 'headers'
+  | 'raw'
+  | 'authentication'
+  | 'object'
 >;
 
 export interface ListReceivingEmailsResponseSuccess {

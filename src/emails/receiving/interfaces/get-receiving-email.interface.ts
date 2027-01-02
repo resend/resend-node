@@ -17,6 +17,20 @@ export interface InboundAttachment {
   content_disposition: string | null;
 }
 
+export type ReceivingEmailAuthenticationStatus =
+  | 'pass'
+  | 'fail'
+  | 'gray'
+  | 'processing_failed'
+  | 'disabled'
+  | 'unknown';
+
+export interface ReceivingEmailAuthentication {
+  spf?: ReceivingEmailAuthenticationStatus;
+  dkim?: ReceivingEmailAuthenticationStatus;
+  dmarc?: ReceivingEmailAuthenticationStatus;
+}
+
 export interface GetReceivingEmailResponseSuccess {
   object: 'email';
   id: string;
@@ -28,7 +42,9 @@ export interface GetReceivingEmailResponseSuccess {
   cc: string[] | null;
   reply_to: string[] | null;
   received_for: string[];
+  authentication?: ReceivingEmailAuthentication | null;
   html: string | null;
+  html_format?: 'data_uri' | 'cid';
   text: string | null;
   headers: Record<string, string> | null;
   message_id: string;
