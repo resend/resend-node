@@ -9,11 +9,20 @@ type NumberBaseApiContactProperty = {
   fallback_value: number | null;
 };
 
+type BooleanBaseApiContactProperty = {
+  type: 'boolean';
+  fallback_value: boolean | null;
+};
+
 export type ApiContactProperty = {
   id: string;
   created_at: string;
   key: string;
-} & (StringBaseApiContactProperty | NumberBaseApiContactProperty);
+} & (
+  | StringBaseApiContactProperty
+  | NumberBaseApiContactProperty
+  | BooleanBaseApiContactProperty
+);
 
 // SDK types
 type StringBaseContactProperty = {
@@ -26,8 +35,17 @@ type NumberBaseContactProperty = {
   fallbackValue: number | null;
 };
 
+type BooleanBaseContactProperty = {
+  type: 'boolean';
+  fallbackValue: boolean | null;
+};
+
 export type ContactProperty = {
   id: string;
   createdAt: string;
   key: string;
-} & (StringBaseContactProperty | NumberBaseContactProperty);
+} & (
+  | StringBaseContactProperty
+  | NumberBaseContactProperty
+  | BooleanBaseContactProperty
+);

@@ -4,12 +4,12 @@ import type { ContactProperty } from './contact-property';
 // SDK options
 export type UpdateContactPropertyOptions = {
   id: string;
-  fallbackValue?: string | number | null;
+  fallbackValue?: string | number | boolean | null;
 };
 
 // API options
 export interface UpdateContactPropertyApiOptions {
-  fallback_value?: string | number | null;
+  fallback_value?: string | number | boolean | null;
 }
 
 export type UpdateContactPropertyResponseSuccess = Pick<
