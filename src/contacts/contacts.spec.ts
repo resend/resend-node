@@ -243,6 +243,35 @@ describe('Contacts', () => {
           }
         `);
       });
+
+      it.each([
+        ['segments', { segments: undefined }],
+        ['topics', { topics: undefined }],
+      ])('allows `audienceId` when `%s` is explicitly undefined', async (_, extra) => {
+        const payload = {
+          audienceId: '3d4a472d-bc6d-4dd2-aa9d-d3d50ce87222',
+          email: 'team@resend.com',
+          ...extra,
+        };
+        const response: CreateContactResponseSuccess = {
+          object: 'contact',
+          id: '3deaccfb-f47f-440a-8875-ea14b1716b43',
+        };
+
+        mockSuccessResponse(response, {});
+
+        const resend = new Resend('re_zKa4RCko_Lhm9ost2YjNCctnPjbLw8Nop');
+        const result = await resend.contacts.create(payload);
+
+        expect(result.error).toBeNull();
+        expect(fetchMock).toHaveBeenCalledWith(
+          'https://api.resend.com/audiences/3d4a472d-bc6d-4dd2-aa9d-d3d50ce87222/contacts',
+          expect.objectContaining({
+            method: 'POST',
+            body: JSON.stringify({ email: 'team@resend.com' }),
+          }),
+        );
+      });
     });
   });
 
