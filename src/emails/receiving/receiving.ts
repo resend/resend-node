@@ -167,7 +167,7 @@ export class Receiving {
         : undefined;
 
       return {
-        filename: attachment.filename,
+        filename: attachment.filename || undefined,
         content: attachment.content.toString(),
         content_type: attachment.mimeType,
         content_id: contentId || undefined,
