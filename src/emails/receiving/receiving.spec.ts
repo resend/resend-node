@@ -968,6 +968,94 @@ ${imageContent}
         expect(sendEmailBody.attachments[0].content_type).toBe('image/jpeg');
       });
 
+      it('omits filename when an inbound attachment has no filename', async () => {
+        const getEmailResponse: GetReceivingEmailResponseSuccess = {
+          object: 'email' as const,
+          id: '67d9bcdb-5a02-42d7-8da9-0d6feea18cff',
+          to: ['received@example.com'],
+          from: 'original-sender@example.com',
+          created_at: '2023-04-07 23:13:52.669661+00',
+          subject: 'Email with unnamed inline image',
+          html: '<p>See image: <img src="cid:logo@example.com"></p>',
+          text: 'See image',
+          bcc: null,
+          cc: null,
+          reply_to: null,
+          received_for: [],
+          headers: {},
+          raw: {
+            download_url: 'https://example.com/raw-email-download',
+            expires_at: '2023-04-08 00:13:52.669661+00',
+          },
+          attachments: [
+            {
+              id: 'att_unnamed',
+              filename: null,
+              size: 128,
+              content_type: 'image/png',
+              content_id: '<logo@example.com>',
+              content_disposition: 'inline',
+            },
+          ],
+          message_id: 'msg_123',
+        };
+
+        const imageContent = Buffer.from('fake-png-binary-content').toString(
+          'base64',
+        );
+
+        const rawEmailContent = `From: original-sender@example.com
+To: received@example.com
+Subject: Email with unnamed inline image
+Content-Type: multipart/related; boundary="boundary123"
+
+--boundary123
+Content-Type: text/html; charset="UTF-8"
+
+<p>See image: <img src="cid:logo@example.com"></p>
+
+--boundary123
+Content-Type: image/png
+Content-Disposition: inline
+Content-Transfer-Encoding: base64
+Content-ID: <logo@example.com>
+
+${imageContent}
+
+--boundary123--`;
+
+        fetchMock.mockOnce(JSON.stringify(getEmailResponse), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+
+        fetchMock.mockOnce(rawEmailContent, {
+          status: 200,
+          headers: { 'content-type': 'message/rfc822' },
+        });
+
+        fetchMock.mockOnce(JSON.stringify({ id: 'new-email-id' }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+
+        await resend.emails.receiving.forward({
+          emailId: '67d9bcdb-5a02-42d7-8da9-0d6feea18cff',
+          to: 'forward@example.com',
+          from: 'sender@verified-domain.com',
+        });
+
+        const sendEmailCall = fetchMock.mock.calls[2];
+        const sendEmailBody = JSON.parse(sendEmailCall[1]?.body as string);
+
+        expect(sendEmailBody.attachments).toHaveLength(1);
+        expect('filename' in sendEmailBody.attachments[0]).toBe(false);
+        expect(sendEmailBody.attachments[0].content_id).toBe(
+          'logo@example.com',
+        );
+        expect(sendEmailBody.attachments[0].content_type).toBe('image/png');
+      });
+
       it('handles email with no subject', async () => {
         const getEmailResponse: GetReceivingEmailResponseSuccess = {
           object: 'email' as const,
