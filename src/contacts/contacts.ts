@@ -64,7 +64,10 @@ export class Contacts {
   ): Promise<CreateContactResponse> {
     // Legacy create contact endpoint
     if (isLegacyCreateContactOptions(payload)) {
-      if ('segments' in payload || 'topics' in payload) {
+      if (
+        ('segments' in payload && payload.segments !== undefined) ||
+        ('topics' in payload && payload.topics !== undefined)
+      ) {
         return {
           data: null,
           headers: null,
