@@ -285,6 +285,87 @@ describe('Receiving', () => {
         );
       });
     });
+
+    it('returns authentication verdicts and html_format when present', async () => {
+      const apiResponse: GetReceivingEmailResponseSuccess = {
+        object: 'email' as const,
+        id: '67d9bcdb-5a02-42d7-8da9-0d6feea18cff',
+        to: ['received@example.com'],
+        from: 'sender@example.com',
+        created_at: '2023-04-07 23:13:52.669661+00',
+        subject: 'Test inbound email',
+        html: '<p>hello world</p>',
+        html_format: 'cid',
+        text: 'hello world',
+        bcc: null,
+        cc: null,
+        reply_to: null,
+        received_for: [],
+        authentication: {
+          spf: 'pass',
+          dkim: 'gray',
+          dmarc: 'processing_failed',
+        },
+        headers: {},
+        raw: null,
+        attachments: [],
+        message_id: 'msg_123',
+      };
+
+      fetchMock.mockOnce(JSON.stringify(apiResponse), {
+        status: 200,
+        headers: {
+          'content-type': 'application/json',
+        },
+      });
+
+      const result = await resend.emails.receiving.get(
+        '67d9bcdb-5a02-42d7-8da9-0d6feea18cff',
+        { html_format: 'cid' },
+      );
+
+      expect(result.data?.html_format).toBe('cid');
+      expect(result.data?.authentication).toEqual({
+        spf: 'pass',
+        dkim: 'gray',
+        dmarc: 'processing_failed',
+      });
+    });
+
+    it('allows null authentication for older received emails', async () => {
+      const apiResponse: GetReceivingEmailResponseSuccess = {
+        object: 'email' as const,
+        id: '67d9bcdb-5a02-42d7-8da9-0d6feea18cff',
+        to: ['received@example.com'],
+        from: 'sender@example.com',
+        created_at: '2023-04-07 23:13:52.669661+00',
+        subject: 'Test inbound email',
+        html: null,
+        text: 'hello world',
+        bcc: null,
+        cc: null,
+        reply_to: null,
+        received_for: [],
+        authentication: null,
+        headers: {},
+        raw: null,
+        attachments: [],
+        message_id: 'msg_123',
+      };
+
+      fetchMock.mockOnce(JSON.stringify(apiResponse), {
+        status: 200,
+        headers: {
+          'content-type': 'application/json',
+        },
+      });
+
+      const result = await resend.emails.receiving.get(
+        '67d9bcdb-5a02-42d7-8da9-0d6feea18cff',
+      );
+
+      expect(result.data?.authentication).toBeNull();
+    });
   });
 
   describe('list', () => {
